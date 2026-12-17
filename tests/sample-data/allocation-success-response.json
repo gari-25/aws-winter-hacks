@@ -1,0 +1,15 @@
+
+{
+  "status": "success",
+  "assignments": [
+    {
+      "tableId": "T01",
+      "guestIds": [
+        "G001",
+        "G002"
+      ]
+    }
+  ],
+  "unassignedGuests": [],
+  "constraintViolations": []
+}

@@ -1,0 +1,14 @@
+
+{
+  "status": "infeasible",
+  "assignments": [
+    {
+      "tableId": "T01",
+      "guestIds": ["G001"]
+    }
+  ],
+  "unassignedGuests": ["G002"],
+  "constraintViolations": [
+    "Some guests could not be assigned to suitable tables"
+  ]
+}
