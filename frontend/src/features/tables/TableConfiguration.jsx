@@ -1,61 +1,138 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TableCard from "./TableCard";
 import TableForm from "./TableForm";
 import "./tables.css";
 
-function TableConfiguration({ initialTables = [], onTablesChange }) {
+function TableConfiguration({
+  initialTables = [],
+  onTablesChange,
+  assignments = [],
+}) {
   const [tables, setTables] = useState(initialTables);
   const [showForm, setShowForm] = useState(false);
   const [editingTable, setEditingTable] = useState(null);
-  const [message, setMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [removingTableId, setRemovingTableId] = useState(null);
+
+  const toastTimer = useRef(null);
+  const removalTimer = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(toastTimer.current);
+      window.clearTimeout(removalTimer.current);
+    };
+  }, []);
+
+  function showToast(message, type = "success") {
+    window.clearTimeout(toastTimer.current);
+    setToast({ message, type });
+
+    toastTimer.current = window.setTimeout(() => {
+      setToast(null);
+    }, 3000);
+  }
 
   function updateTables(nextTables) {
     setTables(nextTables);
     onTablesChange?.(nextTables);
   }
 
+  function getAssignedGuestCount(tableId) {
+    const assignment = assignments.find(
+      (item) => item.tableId === tableId
+    );
+
+    return assignment?.guestIds?.length ?? 0;
+  }
+
   function openAddForm() {
     setEditingTable(null);
-    setMessage("");
     setShowForm(true);
   }
 
   function openEditForm(table) {
     setEditingTable(table);
-    setMessage("");
     setShowForm(true);
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    setEditingTable(null);
   }
 
   function handleSave(tableData) {
     if (editingTable) {
+      const assignedCount = getAssignedGuestCount(editingTable.id);
+
+      if (tableData.capacity < assignedCount) {
+        showToast(
+          `Capacity cannot be lower than the ${assignedCount} guests assigned to this table.`,
+          "error"
+        );
+        return;
+      }
+
       const nextTables = tables.map((table) =>
         table.id === editingTable.id ? tableData : table
       );
 
       updateTables(nextTables);
-      setMessage(`${tableData.id} has been updated.`);
+      showToast(`${tableData.id} details updated.`);
     } else {
       const duplicate = tables.some(
-        (table) => table.id.toLowerCase() === tableData.id.toLowerCase()
+        (table) =>
+          table.id.toLowerCase() === tableData.id.toLowerCase()
       );
 
       if (duplicate) {
-        setMessage(`A table with ID ${tableData.id} already exists.`);
+        showToast(
+          `A table with ID ${tableData.id} already exists.`,
+          "error"
+        );
         return;
       }
 
       updateTables([...tables, tableData]);
-      setMessage(`${tableData.id} has been created.`);
+      showToast(`${tableData.id} added successfully.`);
     }
 
-    setShowForm(false);
-    setEditingTable(null);
+    closeForm();
   }
 
-  function handleDelete(tableId) {
-    const nextTables = tables.filter((table) => table.id !== tableId);
-    updateTables(nextTables);
-    setMessage(`${tableId} has been deleted.`);
+  function openDeleteDialog(tableId) {
+    const table = tables.find((item) => item.id === tableId);
+    if (!table) return;
+
+    setDeleteTarget({
+      id: table.id,
+      assignedCount: getAssignedGuestCount(tableId),
+    });
+  }
+
+  function closeDeleteDialog() {
+    if (removingTableId) return;
+    setDeleteTarget(null);
+  }
+
+  function confirmDelete() {
+    if (!deleteTarget || deleteTarget.assignedCount > 0) return;
+
+    const tableId = deleteTarget.id;
+
+    setRemovingTableId(tableId);
+    setDeleteTarget(null);
+
+    removalTimer.current = window.setTimeout(() => {
+      const nextTables = tables.filter(
+        (table) => table.id !== tableId
+      );
+
+      updateTables(nextTables);
+      setRemovingTableId(null);
+      showToast(`${tableId} deleted successfully.`);
+    }, 220);
   }
 
   const totalCapacity = tables.reduce(
@@ -136,32 +213,23 @@ function TableConfiguration({ initialTables = [], onTablesChange }) {
           </button>
         </div>
 
-        {message && (
-          <p className="table-feedback" role="status">
-            {message}
-          </p>
-        )}
-
-        {showForm && (
-          <TableForm
-            table={editingTable}
-            onSave={handleSave}
-            onCancel={() => {
-              setShowForm(false);
-              setEditingTable(null);
-            }}
-          />
-        )}
-
         {tables.length > 0 ? (
           <div className="table-grid">
             {tables.map((table) => (
-              <TableCard
+              <div
                 key={table.id}
-                table={table}
-                onEdit={openEditForm}
-                onDelete={handleDelete}
-              />
+                className={
+                  removingTableId === table.id
+                    ? "table-card-wrapper is-removing"
+                    : "table-card-wrapper"
+                }
+              >
+                <TableCard
+                  table={table}
+                  onEdit={openEditForm}
+                  onDelete={openDeleteDialog}
+                />
+              </div>
             ))}
           </div>
         ) : (
@@ -188,6 +256,123 @@ function TableConfiguration({ initialTables = [], onTablesChange }) {
         EVERY GUEST, THOUGHTFULLY PLACED
         <span>✦</span>
       </footer>
+
+      {showForm && (
+        <div
+          className="table-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeForm();
+          }}
+        >
+          <section
+            className="table-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="table-form-title"
+          >
+            <TableForm
+              table={editingTable}
+              onSave={handleSave}
+              onCancel={closeForm}
+            />
+          </section>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          className="table-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeDeleteDialog();
+            }
+          }}
+        >
+          <section
+            className="table-confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            aria-describedby="delete-dialog-description"
+          >
+            <div className="confirm-icon">!</div>
+
+            <p className="section-eyebrow">TABLE MANAGEMENT</p>
+            <h2 id="delete-dialog-title">Delete table?</h2>
+
+            <p id="delete-dialog-description">
+              Are you sure you want to delete Table{" "}
+              <strong>{deleteTarget.id}</strong>?
+            </p>
+
+            <div className="delete-warning">
+              {deleteTarget.assignedCount > 0 ? (
+                <>
+                  <strong>
+                    {deleteTarget.assignedCount} guest
+                    {deleteTarget.assignedCount === 1 ? " is" : "s are"} still
+                    assigned to this table.
+                  </strong>
+                  <p>
+                    Reassign all guests to other available tables before deleting
+                    this table. Their seating assignments must be updated first.
+                  </p>
+                </>
+              ) : (
+                <p>
+                  If guests are assigned to this table, reassign them to other
+                  available tables first. Deleting this table will remove it from
+                  your wedding layout and cannot be undone.
+                </p>
+              )}
+            </div>
+
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={closeDeleteDialog}
+              >
+                {deleteTarget.assignedCount > 0 ? "Got it" : "Cancel"}
+              </button>
+
+              {deleteTarget.assignedCount === 0 && (
+                <button
+                  type="button"
+                  className="danger-confirm-button"
+                  onClick={confirmDelete}
+                >
+                  Delete table
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {toast && (
+        <div
+          className={`table-toast table-toast-${toast.type}`}
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live="polite"
+        >
+          <span className="toast-icon">
+            {toast.type === "error" ? "!" : "✓"}
+          </span>
+          {toast.message}
+          <button
+            type="button"
+            className="toast-close"
+            onClick={() => {
+              window.clearTimeout(toastTimer.current);
+              setToast(null);
+            }}
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </main>
   );
 }

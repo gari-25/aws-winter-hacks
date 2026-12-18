@@ -44,7 +44,7 @@ const sampleTables = [
     id: "T02",
     capacity: 6,
     zone: "normal",
-    wheelchairSpaces: 0,
+    wheelchairSpaces: 1,
   },
   {
     id: "T03",
@@ -73,6 +73,12 @@ const sampleAllocation = {
 function Preview() {
   const [tables, setTables] = useState(sampleTables);
   const [showSeating, setShowSeating] = useState(false);
+  const [allocationIsCurrent, setAllocationIsCurrent] = useState(true);
+
+  function handleTablesChange(nextTables) {
+    setTables(nextTables);
+    setAllocationIsCurrent(false);
+  }
 
   return (
     <div>
@@ -96,12 +102,15 @@ function Preview() {
         <SeatingArrangement
           tables={tables}
           guests={sampleGuests}
-          allocationResult={sampleAllocation}
+          allocationResult={
+            allocationIsCurrent ? sampleAllocation : null
+          }
         />
       ) : (
         <TableConfiguration
           initialTables={tables}
-          onTablesChange={setTables}
+          onTablesChange={handleTablesChange}
+          assignments={sampleAllocation.assignments}
         />
       )}
     </div>

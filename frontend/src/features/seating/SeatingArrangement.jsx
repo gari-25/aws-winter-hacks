@@ -7,6 +7,8 @@ function SeatingArrangement({
   tables = [],
   guests = [],
   allocationResult = null,
+  onGenerateAllocation,
+  isGenerating = false,
 }) {
   const assignments = allocationResult?.assignments || [];
   const unassignedGuestIds = allocationResult?.unassignedGuests || [];
@@ -77,11 +79,21 @@ function SeatingArrangement({
 
       {status === "pending" ? (
         <section className="seating-notice">
-          <h2>Seating plan not generated yet</h2>
+          <span className="seating-eyebrow">YOUR SEATING PLAN</span>
+          <h2>Seating plan needs to be regenerated</h2>
           <p>
-            Guest assignments will appear here once the allocation
-            result is available.
+            Your table configuration has changed. Generate a new seating
+            allocation to view the latest guest assignments.
           </p>
+
+          <button
+            type="button"
+            className="primary-button generate-seating-button"
+            onClick={onGenerateAllocation}
+            disabled={!onGenerateAllocation || isGenerating || tables.length === 0}
+          >
+            {isGenerating ? "Generating seating plan..." : "Generate seating plan"}
+          </button>
         </section>
       ) : (
         <>

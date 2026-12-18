@@ -1,5 +1,67 @@
 import { useEffect, useState } from "react";
 
+function NumberStepper({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  id,
+}) {
+  const numericValue = Number(value);
+  const canDecrease = numericValue > min;
+  const canIncrease =
+    Number.isFinite(numericValue) && numericValue < max;
+
+  function changeBy(amount) {
+    const current = Number(value);
+    const safeCurrent = Number.isFinite(current) ? current : min;
+    const next = Math.min(max, Math.max(min, safeCurrent + amount));
+    onChange(String(next));
+  }
+
+  return (
+    <label className="form-field" htmlFor={id}>
+      <span>{label}</span>
+
+      <div className="number-stepper">
+        <input
+          id={id}
+          type="number"
+          min={min}
+          max={max}
+          step="1"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          required
+        />
+
+        <div className="stepper-controls">
+          <button
+            type="button"
+            className="stepper-button"
+            onClick={() => changeBy(1)}
+            disabled={!canIncrease}
+            aria-label={`Increase ${label.toLowerCase()}`}
+          >
+            <span className="stepper-chevron">⌃</span>
+          </button>
+
+          <button
+            type="button"
+            className="stepper-button"
+            onClick={() => changeBy(-1)}
+            disabled={!canDecrease}
+            aria-label={`Decrease ${label.toLowerCase()}`}
+          >
+            <span className="stepper-chevron">⌄</span>
+          </button>
+        </div>
+      </div>
+    </label>
+  );
+}
+
 function TableForm({ table, onSave, onCancel }) {
   const [id, setId] = useState("");
   const [capacity, setCapacity] = useState("8");
@@ -45,7 +107,9 @@ function TableForm({ table, onSave, onCancel }) {
       numericWheelchairSpaces < 0 ||
       numericWheelchairSpaces > numericCapacity
     ) {
-      setError("Wheelchair spaces must be between 0 and the table capacity.");
+      setError(
+        "Wheelchair spaces must be between 0 and the table capacity."
+      );
       return;
     }
 
@@ -55,6 +119,21 @@ function TableForm({ table, onSave, onCancel }) {
       zone,
       wheelchairSpaces: numericWheelchairSpaces,
     });
+  }
+
+  function handleCapacityChange(nextValue) {
+    setCapacity(nextValue);
+
+    const nextCapacity = Number(nextValue);
+    const currentWheelchairSpaces = Number(wheelchairSpaces);
+
+    if (
+      Number.isInteger(nextCapacity) &&
+      nextCapacity >= 1 &&
+      currentWheelchairSpaces > nextCapacity
+    ) {
+      setWheelchairSpaces(String(nextCapacity));
+    }
   }
 
   return (
@@ -89,17 +168,14 @@ function TableForm({ table, onSave, onCancel }) {
           />
         </label>
 
-        <label className="form-field">
-          <span>Guest capacity</span>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={capacity}
-            onChange={(event) => setCapacity(event.target.value)}
-            required
-          />
-        </label>
+        <NumberStepper
+          id="table-capacity"
+          label="Guest capacity"
+          value={capacity}
+          onChange={handleCapacityChange}
+          min={1}
+          max={1000}
+        />
 
         <label className="form-field">
           <span>Table zone</span>
@@ -113,22 +189,21 @@ function TableForm({ table, onSave, onCancel }) {
           </select>
         </label>
 
-        <label className="form-field">
-          <span>Wheelchair spaces</span>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={wheelchairSpaces}
-            onChange={(event) =>
-              setWheelchairSpaces(event.target.value)
-            }
-            required
-          />
-        </label>
+        <NumberStepper
+          id="wheelchair-spaces"
+          label="Wheelchair spaces"
+          value={wheelchairSpaces}
+          onChange={setWheelchairSpaces}
+          min={0}
+          max={Math.max(0, Number(capacity) || 0)}
+        />
       </div>
 
-      {error && <p className="form-error">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="form-actions">
         <button
