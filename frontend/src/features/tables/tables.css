@@ -1,0 +1,724 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap");
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #171416;
+}
+
+.table-management {
+  --bridal-red: #b5122a;
+  --deep-red: #8f1429;
+  --royal-gold: #d4af5a;
+  --midnight: #171416;
+  --surface: #292226;
+  --ivory: #f3e8d5;
+  --muted: #b9aaa8;
+  --border: rgba(212, 175, 90, 0.2);
+
+  min-height: 100vh;
+  padding: 32px clamp(20px, 6vw, 88px);
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(181, 18, 42, 0.13), transparent 36%),
+    var(--midnight);
+  color: var(--ivory);
+  font-family: "DM Sans", sans-serif;
+}
+
+.table-management * {
+  box-sizing: border-box;
+}
+
+.table-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-symbol {
+  color: var(--royal-gold);
+  font-size: 30px;
+}
+
+.brand-name {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 25px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.brand-subtitle,
+.wedding-edition,
+.section-eyebrow {
+  color: var(--royal-gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.brand-subtitle {
+  margin: 0;
+}
+
+.wedding-edition {
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 9px 15px;
+}
+
+.table-page-intro {
+  max-width: 760px;
+  margin: 58px 0 36px;
+}
+
+.section-eyebrow {
+  margin: 0 0 12px;
+}
+
+.table-page-intro h1 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.08;
+  font-weight: 500;
+  color: var(--ivory);
+}
+
+.intro-description,
+.section-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.intro-description {
+  max-width: 550px;
+  margin-top: 14px;
+}
+
+.table-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 58px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 23px;
+  background: linear-gradient(145deg, #30272b, #241e21);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.summary-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: rgba(181, 18, 42, 0.15);
+  color: var(--royal-gold);
+  font-size: 20px;
+}
+
+.summary-card p {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.summary-card strong {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.tables-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.tables-section-heading h2 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.section-description {
+  margin: 5px 0 0;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 11px 20px;
+  border-radius: 7px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primary-button {
+  background: var(--bridal-red);
+  border: 1px solid var(--bridal-red);
+  color: #fff8ef;
+}
+
+.primary-button:hover {
+  background: #d01b36;
+  border-color: #d01b36;
+  box-shadow: 0 5px 20px rgba(181, 18, 42, 0.22);
+}
+
+.secondary-button {
+  background: transparent;
+  border: 1px solid var(--royal-gold);
+  color: var(--royal-gold);
+}
+
+.secondary-button:hover {
+  background: rgba(212, 175, 90, 0.1);
+}
+
+.add-table-button span {
+  font-size: 19px;
+}
+
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.table-card {
+  padding: 23px;
+  background: linear-gradient(145deg, #30272b, #241e21);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.table-card:hover {
+  border-color: rgba(212, 175, 90, 0.55);
+  transform: translateY(-3px);
+}
+
+.table-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.table-card-eyebrow,
+.detail-label {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.table-number h3 {
+  margin: 4px 0 0;
+  color: var(--ivory);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 31px;
+  font-weight: 600;
+}
+
+.zone-badge {
+  padding: 7px 10px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.zone-quiet {
+  background: rgba(104, 116, 92, 0.2);
+  color: #b9c9a8;
+}
+
+.zone-normal {
+  background: rgba(212, 175, 90, 0.13);
+  color: var(--royal-gold);
+}
+
+.zone-drafty {
+  background: rgba(181, 18, 42, 0.17);
+  color: #f18b9b;
+}
+
+.table-card-divider {
+  height: 1px;
+  margin: 18px 0;
+  background: var(--border);
+}
+
+.table-card-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.table-card-details strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--ivory);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 23px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(212, 175, 90, 0.12);
+}
+
+.table-action-button,
+.table-delete-button,
+.form-close-button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: "DM Sans", sans-serif;
+}
+
+.table-action-button {
+  color: var(--royal-gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.table-delete-button {
+  color: #d58b95;
+  font-size: 12px;
+}
+
+.table-action-button:hover,
+.table-delete-button:hover {
+  text-decoration: underline;
+}
+
+.empty-tables {
+  padding: 55px 20px;
+  text-align: center;
+  background: rgba(41, 34, 38, 0.65);
+  border: 1px dashed rgba(212, 175, 90, 0.35);
+  border-radius: 12px;
+}
+
+.empty-flower {
+  color: var(--royal-gold);
+  font-size: 35px;
+}
+
+.empty-tables h3 {
+  margin: 13px 0 7px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 29px;
+  font-weight: 500;
+}
+
+.empty-tables p {
+  max-width: 420px;
+  margin: 0 auto 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.table-form {
+  margin-bottom: 25px;
+  padding: 25px;
+  background: #292226;
+  border: 1px solid rgba(212, 175, 90, 0.4);
+  border-radius: 12px;
+}
+
+.form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 23px;
+}
+
+.form-heading h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.form-close-button {
+  color: var(--muted);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ivory);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  background: #1d191b;
+  border: 1px solid #59464c;
+  border-radius: 6px;
+  color: var(--ivory);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  outline: none;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--royal-gold);
+  box-shadow: 0 0 0 2px rgba(212, 175, 90, 0.1);
+}
+
+.form-field input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-error {
+  margin: 14px 0 0;
+  color: #ff9baa;
+  font-size: 12px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.table-feedback {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  background: rgba(104, 116, 92, 0.13);
+  border-left: 3px solid #9baa7d;
+  color: #c8d6b8;
+  font-size: 12px;
+}
+
+.table-page-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  margin-top: 65px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  color: var(--royal-gold);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .table-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-summary {
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .table-management {
+    padding: 22px 16px;
+  }
+
+  .wedding-edition {
+    font-size: 8px;
+    padding: 7px 9px;
+  }
+
+  .table-page-intro {
+    margin-top: 42px;
+  }
+
+  .table-summary,
+  .table-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tables-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .add-table-button {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   INTERACTIONS — TABLE MANAGEMENT
+========================================= */
+
+.table-management button {
+  cursor: pointer;
+  font-family: "DM Sans", sans-serif;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.table-management button:focus-visible,
+.table-management input:focus-visible,
+.table-management select:focus-visible {
+  outline: 2px solid var(--royal-gold);
+  outline-offset: 3px;
+}
+
+/* Primary action buttons */
+
+.table-management button[type="submit"],
+.table-management .add-table-button {
+  background: var(--bridal-red);
+  color: var(--ivory);
+  border: 1px solid var(--bridal-red);
+  border-radius: 8px;
+}
+
+.table-management button[type="submit"]:hover,
+.table-management .add-table-button:hover {
+  background: #cc1935;
+  border-color: var(--royal-gold);
+  box-shadow: 0 6px 20px rgba(181, 18, 42, 0.28);
+  transform: translateY(-2px);
+}
+
+/* Table cards */
+
+.table-management .table-card {
+  transition:
+    transform 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.table-management .table-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 90, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+/* Edit button */
+
+.table-management .table-action-button:hover {
+  color: var(--ivory);
+  text-shadow: 0 0 12px rgba(212, 175, 90, 0.35);
+}
+
+/* Delete button */
+
+.table-management .table-delete-button:hover {
+  color: #ff9eaa;
+  background: rgba(181, 18, 42, 0.14);
+  border-radius: 5px;
+}
+
+/* Form controls */
+
+.table-management input,
+.table-management select {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.table-management input:focus,
+.table-management select:focus {
+  border-color: var(--royal-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 90, 0.1);
+}
+
+/* Press feedback */
+
+.table-management button:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-management button,
+  .table-management .table-card {
+    transition: none;
+  }
+
+  .table-management .table-card:hover,
+  .table-management button:hover {
+    transform: none;
+  }
+}
+
+/* =========================================
+   ROYAL WEDDING ATMOSPHERE — TABLES
+========================================= */
+
+.table-management {
+  background:
+    radial-gradient(
+      ellipse at 85% 0%,
+      rgba(117, 35, 48, 0.2),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 0% 75%,
+      rgba(111, 74, 42, 0.07),
+      transparent 40%
+    ),
+    linear-gradient(
+      145deg,
+      #1e171a,
+      #171416 55%,
+      #211719
+    );
+}
+
+/* Table cards with velvet-like depth */
+
+.table-management .table-card {
+  background:
+    linear-gradient(
+      145deg,
+      #35262b 0%,
+      #292226 58%,
+      #241c20 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 231, 190, 0.05),
+    0 7px 20px rgba(0, 0, 0, 0.13);
+}
+
+.table-management .table-card:hover {
+  background:
+    linear-gradient(
+      145deg,
+      #422c32,
+      #302328 60%,
+      #281e23
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 231, 190, 0.08),
+    0 12px 28px rgba(0, 0, 0, 0.3),
+    0 0 16px rgba(212, 175, 90, 0.06);
+}
+
+/* Primary action — bridal silk and gold */
+
+.table-management button[type="submit"],
+.table-management .add-table-button {
+  background: linear-gradient(
+    135deg,
+    #c21b35,
+    #a51129 55%,
+    #741326
+  );
+  border: 1px solid rgba(212, 175, 90, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 220, 0.16),
+    0 5px 14px rgba(0, 0, 0, 0.22);
+}
+
+.table-management button[type="submit"]:hover,
+.table-management .add-table-button:hover {
+  background: linear-gradient(
+    135deg,
+    #d42b43,
+    #b5122a 55%,
+    #84172c
+  );
+  border-color: #e3c47d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 200, 0.2),
+    0 7px 20px rgba(181, 18, 42, 0.28);
+}
+
+/* =========================================
+   SOFT ROYAL CORNERS
+========================================= */
+
+.table-management .table-card {
+  border-radius: 15px;
+}
+
+.table-management .table-summary-card,
+.table-management .summary-card {
+  border-radius: 13px;
+}
+
+.table-management button {
+  border-radius: 10px;
+}
+
+.table-management .table-delete-button {
+  border-radius: 8px;
+}
+
+.table-management input,
+.table-management select {
+  border-radius: 9px;
+}
+
+.table-management .table-card-actions {
+  border-radius: 0 0 12px 12px;
+}
