@@ -1,0 +1,34 @@
+
+{
+  "guests": [
+    {
+      "id": "G001",
+      "name": "Aarav",
+      "familyId": "F001",
+      "isElderly": false,
+      "wheelchairRequired": false,
+      "avoidDraft": false,
+      "mustSeparateFrom": []
+    },
+    {
+      "id": "G002",
+      "name": "Riya",
+      "familyId": "F002",
+      "isElderly": false,
+      "wheelchairRequired": false,
+      "avoidDraft": false,
+      "mustSeparateFrom": []
+    }
+  ],
+  "tables": [
+    {
+      "id": "T01",
+      "capacity": 1,
+      "zone": "normal",
+      "wheelchairSpaces": 0
+    }
+  ],
+  "preferences": {
+    "keepFamiliesTogether": true
+  }
+}
