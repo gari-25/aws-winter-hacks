@@ -1,0 +1,49 @@
+
+{
+  "guests": [
+    {
+      "id": "G1",
+      "name": "Grandfather",
+      "familyId": "F1",
+      "isElderly": true,
+      "wheelchairRequired": false,
+      "avoidDraft": true,
+      "mustSeparateFrom": []
+    },
+    {
+      "id": "G2",
+      "name": "Grandmother",
+      "familyId": "F1",
+      "isElderly": true,
+      "wheelchairRequired": false,
+      "avoidDraft": true,
+      "mustSeparateFrom": []
+    },
+    {
+      "id": "G3",
+      "name": "Rahul",
+      "familyId": "F2",
+      "isElderly": false,
+      "wheelchairRequired": false,
+      "avoidDraft": false,
+      "mustSeparateFrom": []
+    }
+  ],
+  "tables": [
+    {
+      "id": "T1",
+      "capacity": 2,
+      "zone": "quiet",
+      "wheelchairSpaces": 0
+    },
+    {
+      "id": "T2",
+      "capacity": 2,
+      "zone": "normal",
+      "wheelchairSpaces": 0
+    }
+  ],
+  "preferences": {
+    "keepFamiliesTogether": true
+  }
+}
