@@ -1,0 +1,34 @@
+
+{
+  "guests": [
+    {
+      "id": "G001",
+      "name": "Aarav Sharma",
+      "familyId": "F001",
+      "isElderly": true,
+      "wheelchairRequired": false,
+      "avoidDraft": true,
+      "mustSeparateFrom": []
+    },
+    {
+      "id": "G002",
+      "name": "Riya Sharma",
+      "familyId": "F001",
+      "isElderly": false,
+      "wheelchairRequired": true,
+      "avoidDraft": false,
+      "mustSeparateFrom": []
+    }
+  ],
+  "tables": [
+    {
+      "id": "T01",
+      "capacity": 4,
+      "zone": "quiet",
+      "wheelchairSpaces": 1
+    }
+  ],
+  "preferences": {
+    "keepFamiliesTogether": true
+  }
+}

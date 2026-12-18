@@ -1,0 +1,1 @@
+{"statusCode": 200, "headers": {"Content-Type": "application/json"}, "body": "{\"status\": \"success\", \"assignments\": [{\"tableId\": \"T1\", \"guestIds\": [\"G1\", \"G2\"]}, {\"tableId\": \"T2\", \"guestIds\": [\"G3\"]}], \"unassignedGuests\": [], \"constraintViolations\": []}"}
