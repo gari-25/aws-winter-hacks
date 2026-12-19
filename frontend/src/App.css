@@ -283,6 +283,34 @@
 
 /* ---------- Main content ---------- */
 
+.app-error-banner {
+  width: min(1200px, 92%);
+  margin: 18px auto 0;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(196, 92, 92, 0.55);
+  border-radius: 10px;
+  background: rgba(120, 30, 35, 0.35);
+  color: #f3d9d9;
+  font-size: 0.9rem;
+}
+
+.app-error-banner-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.app-error-banner-close:hover {
+  opacity: 1;
+}
+
 .app-main {
   width: min(1200px, 92%);
   margin: 0 auto;

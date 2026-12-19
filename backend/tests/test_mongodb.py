@@ -1,34 +1,53 @@
+"""MongoDB Atlas connectivity check.
+
+This is an integration test: it is skipped during ordinary unit-test
+runs unless pymongo, python-dotenv and MONGODB_URI are available.
+Run it explicitly with:
+
+    python -m unittest backend.tests.test_mongodb -v
+"""
+
 import os
-from dotenv import load_dotenv
-from pymongo import MongoClient
+import unittest
 
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    from pymongo import MongoClient
 
-def test_mongodb_connection():
-    uri = os.environ.get("MONGODB_URI")
-    database_name = os.environ.get(
-        "MONGODB_DATABASE",
-        "Shaadi_seating_solver"
-    )
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
+    _DEPS_AVAILABLE = True
+except ImportError:
+    _DEPS_AVAILABLE = False
 
-    if not uri:
-        raise ValueError("MONGODB_URI is not configured")
+_MONGODB_URI = os.environ.get("MONGODB_URI")
+_MONGODB_DATABASE = os.environ.get(
+    "MONGODB_DATABASE", "Shaadi_seating_solver"
+)
 
-    client = MongoClient(
-        uri,
-        serverSelectionTimeoutMS=5000
-    )
 
-    try:
-        client.admin.command("ping")
-        db = client[database_name]
+@unittest.skipUnless(
+    _DEPS_AVAILABLE and _MONGODB_URI,
+    "MongoDB integration test skipped: pymongo/python-dotenv or "
+    "MONGODB_URI is not available",
+)
+class TestMongoDBConnection(unittest.TestCase):
 
-        print("MongoDB connected successfully!")
-        print("Database:", db.name)
+    def test_mongodb_connection(self):
+        client = MongoClient(
+            _MONGODB_URI,
+            serverSelectionTimeoutMS=5000
+        )
 
-    finally:
-        client.close()
+        try:
+            client.admin.command("ping")
+            db = client[_MONGODB_DATABASE]
+
+            print("MongoDB connected successfully!")
+            print("Database:", db.name)
+
+        finally:
+            client.close()
 
 
 if __name__ == "__main__":
-    test_mongodb_connection()
+    unittest.main()
