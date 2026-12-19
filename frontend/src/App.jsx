@@ -1,5 +1,5 @@
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./App.css";
 import navbarFrame from "./assets/ornaments/navbar-frame.png";
 import activeTabFrame from "./assets/ornaments/active-tab-frame.png";
@@ -7,6 +7,19 @@ import goldDivider from "./assets/ornaments/gold-divider.png";
 import GuestManagement from "./features/guests/GuestManagement";
 import TableConfiguration from "./features/tables/TableConfiguration";
 import SeatingArrangement from "./features/seating/SeatingArrangement";
+import {
+  isApiConfigured,
+  getWeddingGuests,
+  getWeddingTables,
+  saveWeddingGuest,
+  deleteWeddingGuest,
+  replaceWeddingTables,
+  reassignGuest,
+} from "./services/api";
+import {
+  exportSeatingPlanCsv,
+  exportSeatingPlanPdf,
+} from "./services/export";
 
 const INITIAL_GUESTS = [
   {
@@ -50,14 +63,67 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function getOrCreateWeddingId() {
+  try {
+    let id = window.localStorage.getItem("shaadi.weddingId");
+    if (!id) {
+      id =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `w-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      window.localStorage.setItem("shaadi.weddingId", id);
+    }
+    return id;
+  } catch {
+    return `w-${Date.now()}`;
+  }
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState("guests");
   const [guests, setGuests] = useState(INITIAL_GUESTS);
   const [tables, setTables] = useState(INITIAL_TABLES);
   const [allocationResult, setAllocationResult] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState(null);
+  const [weddingId] = useState(getOrCreateWeddingId);
 
   const generatingRef = useRef(false);
+
+  // Load the persisted guests and tables for this wedding on start-up.
+  useEffect(() => {
+    if (!isApiConfigured()) {
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const [guestsData, tablesData] = await Promise.all([
+          getWeddingGuests(weddingId),
+          getWeddingTables(weddingId),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        if (Array.isArray(guestsData.guests)) {
+          setGuests(guestsData.guests);
+        }
+        if (Array.isArray(tablesData.tables)) {
+          setTables(tablesData.tables);
+        }
+      } catch {
+        // Keep the local defaults when the API is unreachable.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [weddingId]);
 
   function handleGuestsChange(updater) {
     setGuests(updater);
@@ -67,10 +133,31 @@ export default function App() {
   function handleTablesChange(nextTables) {
     setTables(nextTables);
     setAllocationResult(null);
+
+    // Persist the table configuration independently of allocation.
+    if (isApiConfigured()) {
+      replaceWeddingTables(weddingId, nextTables).catch((err) => {
+        setAllocationResult({
+          status: "error",
+          assignments: [],
+          unassignedGuests: [],
+          constraintViolations: [
+            err.message || "Could not save table changes.",
+          ],
+        });
+      });
+    }
   }
 
-  async function handleGenerateAllocation() {
-    if (generatingRef.current || tables.length === 0 || guests.length === 0) {
+  async function handleGenerateAllocation(overrides = {}) {
+    const guestsToUse = overrides.guests ?? guests;
+    const tablesToUse = overrides.tables ?? tables;
+
+    if (
+      generatingRef.current ||
+      tablesToUse.length === 0 ||
+      guestsToUse.length === 0
+    ) {
       return;
     }
 
@@ -78,7 +165,7 @@ export default function App() {
       setAllocationResult({
         status: "error",
         assignments: [],
-        unassignedGuests: guests.map((g) => g.id),
+        unassignedGuests: guestsToUse.map((g) => g.id),
         constraintViolations: ["VITE_API_URL is not configured."],
       });
       return;
@@ -93,8 +180,9 @@ export default function App() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          guests,
-          tables,
+          weddingId,
+          guests: guestsToUse,
+          tables: tablesToUse,
           preferences: { keepFamiliesTogether: true },
         }),
       });
@@ -146,7 +234,7 @@ export default function App() {
       setAllocationResult({
         status: "error",
         assignments: [],
-        unassignedGuests: guests.map((g) => g.id),
+        unassignedGuests: guestsToUse.map((g) => g.id),
         constraintViolations: [err.message || "Could not generate seating allocation."],
       });
     } finally {
@@ -154,7 +242,81 @@ export default function App() {
       setIsGenerating(false);
     }
   }
- 
+
+  // Persist a guest add/update/delete, then regenerate the seating
+  // plan so it always reflects the latest guest list.
+  async function handleGuestsPersisted(nextGuests, change) {
+    if (!isApiConfigured()) {
+      return;
+    }
+
+    try {
+      if (change.type === "delete") {
+        await deleteWeddingGuest(weddingId, change.guestId);
+      } else {
+        await saveWeddingGuest(weddingId, change.guest);
+      }
+    } catch (err) {
+      setAllocationResult({
+        status: "error",
+        assignments: [],
+        unassignedGuests: nextGuests.map((g) => g.id),
+        constraintViolations: [
+          err.message || "Could not save guest changes.",
+        ],
+      });
+      return;
+    }
+
+    await handleGenerateAllocation({ guests: nextGuests, tables });
+  }
+
+  // Move a guest to another table. The backend validates the move and
+  // stores a new seating-plan version; the UI only updates when the
+  // backend confirms success.
+  async function handleReassignGuest(guestId, toTableId) {
+    if (!isApiConfigured()) {
+      throw new Error("Seating changes require the API to be configured.");
+    }
+
+    const data = await reassignGuest(weddingId, guestId, toTableId);
+
+    if (data?.result) {
+      setAllocationResult(data.result);
+    }
+
+    return data?.result;
+  }
+
+  // Export the latest saved valid seating plan (includes manual
+  // reassignments and late-RSVP regenerations) as CSV or PDF.
+  async function handleExportPlan(format) {
+    if (!isApiConfigured() || exportingFormat) {
+      return;
+    }
+
+    setExportingFormat(format);
+
+    try {
+      if (format === "csv") {
+        await exportSeatingPlanCsv(weddingId);
+      } else {
+        await exportSeatingPlanPdf(weddingId);
+      }
+    } catch (err) {
+      setAllocationResult({
+        status: "error",
+        assignments: [],
+        unassignedGuests: [],
+        constraintViolations: [
+          err.message || "Could not export the seating plan.",
+        ],
+      });
+    } finally {
+      setExportingFormat(null);
+    }
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -215,11 +377,29 @@ export default function App() {
         </button>
       </nav>
 
+      {allocationResult?.status === "error" && activeTab !== "seating" && (
+        <div className="app-error-banner" role="alert">
+          <span>
+            {allocationResult.constraintViolations?.[0] ||
+              "Something went wrong. Please try again."}
+          </span>
+          <button
+            type="button"
+            className="app-error-banner-close"
+            aria-label="Dismiss error"
+            onClick={() => setAllocationResult(null)}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       <main className="app-main">
         {activeTab === "guests" && (
           <GuestManagement
             guests={guests}
             onGuestsChange={handleGuestsChange}
+            onGuestsPersisted={handleGuestsPersisted}
           />
         )}
 
@@ -238,6 +418,11 @@ export default function App() {
             allocationResult={allocationResult}
             onGenerateAllocation={handleGenerateAllocation}
             isGenerating={isGenerating}
+            onReassignGuest={handleReassignGuest}
+            onExportCsv={() => handleExportPlan("csv")}
+            onExportPdf={() => handleExportPlan("pdf")}
+            exportingFormat={exportingFormat}
+            exportsEnabled={isApiConfigured()}
           />
         )}
       </main>

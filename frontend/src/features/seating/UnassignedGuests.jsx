@@ -1,4 +1,4 @@
-function UnassignedGuests({ guestIds = [], guests = [] }) {
+function UnassignedGuests({ guestIds = [], guests = [], tables = [], dnd }) {
   const guestMap = new Map(
     guests.map((guest) => [guest.id, guest])
   );
@@ -20,18 +20,47 @@ function UnassignedGuests({ guestIds = [], guests = [] }) {
 
       {unassigned.length > 0 ? (
         <div className="unassigned-list">
-          {unassigned.map((guest) => (
-            <div className="unassigned-guest" key={guest.id}>
-              <span className="guest-avatar">
-                {guest.name?.charAt(0)?.toUpperCase() || "G"}
-              </span>
+          {unassigned.map((guest) => {
+            const isDragging = dnd?.dragGuest?.id === guest.id;
+            return (
+              <div
+                className={`unassigned-guest${isDragging ? " dragging" : ""}`}
+                key={guest.id}
+                {...(dnd?.guestProps ? dnd.guestProps(guest) : {})}
+              >
+                <span className="guest-avatar">
+                  {guest.name?.charAt(0)?.toUpperCase() || "G"}
+                </span>
+                <div>
+                  <strong>{guest.name || guest.id}</strong>
+                  <span>{guest.id}</span>
+                </div>
 
-              <div>
-                <strong>{guest.name || guest.id}</strong>
-                <span>{guest.id}</span>
+                {dnd?.canReassign && tables.length > 0 && (
+                  <select
+                    className="unassigned-move-select"
+                    value=""
+                    disabled={dnd.isReassigning}
+                    aria-label={`Assign ${guest.name || guest.id} to a table`}
+                    onChange={(event) => {
+                      const tableId = event.target.value;
+                      event.target.value = "";
+                      if (tableId) {
+                        dnd.selectMove(guest.id, tableId);
+                      }
+                    }}
+                  >
+                    <option value="">Assign to table…</option>
+                    {tables.map((table) => (
+                      <option key={table.id} value={table.id}>
+                        {table.id}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <p className="seating-success-message">
