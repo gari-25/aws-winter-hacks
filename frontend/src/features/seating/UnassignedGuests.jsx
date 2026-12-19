@@ -1,3 +1,5 @@
+import headingDivider from "../../assets/ornaments/heading-lotus-divider.png";
+
 function UnassignedGuests({ guestIds = [], guests = [], tables = [], dnd }) {
   const guestMap = new Map(
     guests.map((guest) => [guest.id, guest])
@@ -13,6 +15,9 @@ function UnassignedGuests({ guestIds = [], guests = [], tables = [], dnd }) {
         <div>
           <span className="seating-eyebrow">NEEDS ATTENTION</span>
           <h2>Unassigned Guests</h2>
+          <div className="seating-heading-ornament">
+            <img src={headingDivider} alt="" aria-hidden="true" />
+          </div>
         </div>
 
         <span className="unassigned-count">{unassigned.length}</span>
