@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useRef } from "react";
 import GuestManagement from "./features/guests/GuestManagement";
 import TableConfiguration from "./features/tables/TableConfiguration";
 import SeatingArrangement from "./features/seating/SeatingArrangement";
@@ -39,12 +40,20 @@ const INITIAL_TABLES = [
   { id: "T03", capacity: 6, zone: "drafty", wheelchairSpaces: 0 },
 ];
 
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState("guests");
   const [guests, setGuests] = useState(INITIAL_GUESTS);
   const [tables, setTables] = useState(INITIAL_TABLES);
   const [allocationResult, setAllocationResult] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+
+  const generatingRef = useRef(false);
 
   function handleGuestsChange(updater) {
     setGuests(updater);
@@ -57,12 +66,26 @@ export default function App() {
   }
 
   async function handleGenerateAllocation() {
-    if (tables.length === 0 || guests.length === 0) return;
+    if (generatingRef.current || tables.length === 0 || guests.length === 0) {
+      return;
+    }
 
+    if (!API_BASE) {
+      setAllocationResult({
+        status: "error",
+        assignments: [],
+        unassignedGuests: guests.map((g) => g.id),
+        constraintViolations: ["VITE_API_URL is not configured."],
+      });
+      return;
+    }
+
+    generatingRef.current = true;
     setIsGenerating(true);
+
     try {
-      const apiBase = import.meta.env.VITE_API_URL || "";
-      const response = await fetch(`${apiBase}/allocate`, {
+      // 1. Start the allocation workflow.
+      const startResponse = await fetch(`${API_BASE}/allocate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -72,22 +95,58 @@ export default function App() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error(`Server responded with status ${response.status}`);
+      const startData = await startResponse.json();
+
+      if (!startResponse.ok) {
+        throw new Error(startData.message || `API error: ${startResponse.status}`);
       }
 
-      const data = await response.json();
-      setAllocationResult(data);
+      const executionArn = startData.executionArn;
+
+      if (!executionArn) {
+        throw new Error("API did not return an execution ARN.");
+      }
+
+      // 2. Poll Step Functions until the workflow finishes.
+      for (let attempt = 0; attempt < 60; attempt++) {
+        await delay(2000);
+
+        const statusResponse = await fetch(
+          `${API_BASE}/allocate?executionArn=${encodeURIComponent(executionArn)}`
+        );
+
+        const statusData = await statusResponse.json();
+
+        if (!statusResponse.ok) {
+          throw new Error(statusData.message || `Status API error: ${statusResponse.status}`);
+        }
+
+        if (statusData.status === "completed") {
+          if (!statusData.result) {
+            throw new Error("Workflow completed without an allocation result.");
+          }
+
+          setAllocationResult(statusData.result);
+          return;
+        }
+
+        if (statusData.status !== "pending") {
+          throw new Error(
+            statusData.message || `Allocation workflow ended with status: ${statusData.status}`
+          );
+        }
+      }
+
+      throw new Error("Allocation is taking too long. Please try again.");
     } catch (err) {
       setAllocationResult({
-        status: "infeasible",
+        status: "error",
         assignments: [],
         unassignedGuests: guests.map((g) => g.id),
-        constraintViolations: [
-          `Could not reach allocation API: ${err.message}. Make sure VITE_API_URL is configured.`,
-        ],
+        constraintViolations: [err.message || "Could not generate seating allocation."],
       });
     } finally {
+      generatingRef.current = false;
       setIsGenerating(false);
     }
   }
