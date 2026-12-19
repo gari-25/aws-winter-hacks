@@ -1,0 +1,1 @@
+{"statusCode": 200, "headers": {"Content-Type": "application/json"}, "body": "{\"status\": \"success\", \"assignments\": [{\"tableId\": \"T001\", \"guestIds\": [\"G001\"]}, {\"tableId\": \"T002\", \"guestIds\": [\"G002\"]}], \"unassignedGuests\": [], \"constraintViolations\": [], \"weddingId\": \"aws-allocator-test-20261219-01\"}"}

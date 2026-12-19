@@ -1,0 +1,17 @@
+{
+  "Comment": "Shaadi Seating Solver allocation workflow",
+  "StartAt": "AllocateSeating",
+  "States": {
+    "AllocateSeating": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:ap-south-1:037316130784:function:ShaadiSeatingAllocator",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "End": true
+    }
+  }
+}
+

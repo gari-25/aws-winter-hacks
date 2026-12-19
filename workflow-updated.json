@@ -1,0 +1,43 @@
+{
+  "Comment": "Shaadi Seating Solver allocation workflow",
+  "StartAt": "AllocateSeating",
+  "States": {
+    "AllocateSeating": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:ap-south-1:037316130784:function:ShaadiSeatingAllocator",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.allocationError",
+          "Next": "AllocationFailed"
+        }
+      ],
+      "End": true
+    },
+    "AllocationFailed": {
+      "Type": "Fail",
+      "Error": "SeatingAllocationFailed",
+      "Cause": "The seating allocation workflow failed. Check execution history and CloudWatch logs."
+    }
+  }
+}

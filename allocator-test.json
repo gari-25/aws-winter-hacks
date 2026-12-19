@@ -1,0 +1,43 @@
+{
+  "weddingId": "aws-allocator-test-20261219-01",
+  "wedding": {
+    "name": "AWS Allocator Test Wedding"
+  },
+  "guests": [
+    {
+      "id": "G001",
+      "name": "Grandparent",
+      "familyId": "F001",
+      "isElderly": true,
+      "wheelchairRequired": true,
+      "avoidDraft": true,
+      "mustSeparateFrom": []
+    },
+    {
+      "id": "G002",
+      "name": "Guest Two",
+      "familyId": "F002",
+      "isElderly": false,
+      "wheelchairRequired": false,
+      "avoidDraft": false,
+      "mustSeparateFrom": ["G001"]
+    }
+  ],
+  "tables": [
+    {
+      "id": "T001",
+      "capacity": 2,
+      "zone": "quiet",
+      "wheelchairSpaces": 1
+    },
+    {
+      "id": "T002",
+      "capacity": 2,
+      "zone": "normal",
+      "wheelchairSpaces": 0
+    }
+  ],
+  "preferences": {
+    "keepFamiliesTogether": true
+  }
+}
