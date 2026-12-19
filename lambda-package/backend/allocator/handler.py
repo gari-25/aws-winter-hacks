@@ -1,5 +1,6 @@
 
 import json
+import logging
 
 from backend.models.schemas import (
     Guest,
@@ -8,6 +9,9 @@ from backend.models.schemas import (
     AllocationRequest
 )
 from backend.allocator.algorithm import allocate_seating
+from backend.database.repository import persist_allocation
+
+logger = logging.getLogger(__name__)
 
 
 def lambda_handler(event, context):
@@ -46,13 +50,38 @@ def lambda_handler(event, context):
         # Run seating allocation
         result = allocate_seating(request)
 
+        # Persist the allocation snapshot (wedding, guests, tables,
+        # seating plan). Persistence failures must never break the
+        # allocation response.
+        wedding_id = None
+        try:
+            wedding_id = persist_allocation(
+                request,
+                result,
+                wedding_id=body.get("weddingId"),
+                wedding_details=body.get("wedding"),
+            )
+        except Exception as exc:
+            # Persistence must never break the allocation response.
+            # Log only the exception type/message; never the
+            # connection string or credentials.
+            logger.error(
+                "Failed to persist allocation result: %s: %s",
+                type(exc).__name__,
+                exc,
+            )
+
+        payload = result.to_dict()
+        if wedding_id:
+            payload["weddingId"] = wedding_id
+
         # Return JSON response
         return {
             "statusCode": 200,
             "headers": {
                 "Content-Type": "application/json"
             },
-            "body": json.dumps(result.to_dict())
+            "body": json.dumps(payload)
         }
 
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
