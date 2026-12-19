@@ -19,6 +19,10 @@ async function request(path, options = {}) {
   return data;
 }
 
+export function getWedding(weddingId) {
+  return request(`/weddings/${encodeURIComponent(weddingId)}`);
+}
+
 export function getWeddingGuests(weddingId) {
   return request(`/weddings/${encodeURIComponent(weddingId)}/guests`);
 }

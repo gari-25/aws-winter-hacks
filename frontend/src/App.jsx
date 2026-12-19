@@ -15,6 +15,10 @@ import {
   deleteWeddingGuest,
   reassignGuest,
 } from "./services/api";
+import {
+  exportSeatingPlanCsv,
+  exportSeatingPlanPdf,
+} from "./services/export";
 
 const INITIAL_GUESTS = [
   {
@@ -80,6 +84,7 @@ export default function App() {
   const [tables, setTables] = useState(INITIAL_TABLES);
   const [allocationResult, setAllocationResult] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState(null);
   const [weddingId] = useState(getOrCreateWeddingId);
 
   const generatingRef = useRef(false);
@@ -268,6 +273,35 @@ export default function App() {
     return data?.result;
   }
 
+  // Export the latest saved valid seating plan (includes manual
+  // reassignments and late-RSVP regenerations) as CSV or PDF.
+  async function handleExportPlan(format) {
+    if (!isApiConfigured() || exportingFormat) {
+      return;
+    }
+
+    setExportingFormat(format);
+
+    try {
+      if (format === "csv") {
+        await exportSeatingPlanCsv(weddingId);
+      } else {
+        await exportSeatingPlanPdf(weddingId);
+      }
+    } catch (err) {
+      setAllocationResult({
+        status: "error",
+        assignments: [],
+        unassignedGuests: [],
+        constraintViolations: [
+          err.message || "Could not export the seating plan.",
+        ],
+      });
+    } finally {
+      setExportingFormat(null);
+    }
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -370,6 +404,9 @@ export default function App() {
             onGenerateAllocation={handleGenerateAllocation}
             isGenerating={isGenerating}
             onReassignGuest={handleReassignGuest}
+            onExportCsv={() => handleExportPlan("csv")}
+            onExportPdf={() => handleExportPlan("pdf")}
+            exportingFormat={exportingFormat}
           />
         )}
       </main>

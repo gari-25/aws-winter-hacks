@@ -1054,6 +1054,62 @@
   }
 }
 
+/* EXPORT CONTROLS */
+
+.seating-export-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 34px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.seating-export-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.export-button {
+  padding: 10px 20px;
+  color: #f3e8d5;
+  background: linear-gradient(145deg, #50313a, #302027);
+  border: 1px solid rgba(212, 175, 90, 0.4);
+  border-radius: 10px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.export-button:hover:not(:disabled) {
+  border-color: #e5c477;
+  transform: translateY(-1px);
+}
+
+.export-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .seating-export-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seating-export-buttons {
+    flex-direction: column;
+  }
+}
+
 .generate-seating-button {
   margin-top: 22px;
   min-width: 210px;

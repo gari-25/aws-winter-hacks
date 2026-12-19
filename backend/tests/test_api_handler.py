@@ -576,6 +576,79 @@ class TestReassignGuest(unittest.TestCase):
         # The previous plan document is untouched (append-only store).
 
 
+class TestWeddingRoutes(unittest.TestCase):
+
+    @patch("backend.api.handler.repository")
+    def test_get_wedding(self, repo):
+        repo.get_wedding.return_value = {
+            "weddingId": "W1",
+            "details": {"name": "Sharma Wedding"},
+        }
+        response = handler.lambda_handler(
+            api_event("GET", "/weddings/W1"), None
+        )
+        self.assertEqual(response["statusCode"], 200)
+        data = json.loads(response["body"])
+        self.assertEqual(data["wedding"]["details"]["name"],
+                         "Sharma Wedding")
+        repo.get_wedding.assert_called_once_with("W1")
+
+    @patch("backend.api.handler.repository")
+    def test_get_wedding_not_found(self, repo):
+        repo.get_wedding.return_value = None
+        response = handler.lambda_handler(
+            api_event("GET", "/weddings/W1"), None
+        )
+        self.assertEqual(response["statusCode"], 404)
+
+    @patch("backend.api.handler.repository")
+    def test_update_wedding_details(self, repo):
+        response = handler.lambda_handler(
+            api_event(
+                "POST", "/weddings/W1", {"name": "Sharma Wedding"}
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 200)
+        repo.create_wedding.assert_called_once_with(
+            "W1", details={"name": "Sharma Wedding"}
+        )
+
+    @patch("backend.api.handler.repository")
+    def test_update_wedding_nested_details(self, repo):
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1",
+                {"details": {"venue": "Grand Hall"}},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 200)
+        repo.create_wedding.assert_called_once_with(
+            "W1", details={"venue": "Grand Hall"}
+        )
+
+    @patch("backend.api.handler.repository")
+    def test_update_wedding_invalid_details(self, repo):
+        response = handler.lambda_handler(
+            api_event(
+                "POST", "/weddings/W1", {"details": "not-an-object"}
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+        repo.create_wedding.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_get_wedding_db_error(self, repo):
+        repo.get_wedding.side_effect = RepositoryError("db down")
+        response = handler.lambda_handler(
+            api_event("GET", "/weddings/W1"), None
+        )
+        self.assertEqual(response["statusCode"], 503)
+
+
 class TestErrorHandling(unittest.TestCase):
 
     @patch("backend.api.handler.repository")

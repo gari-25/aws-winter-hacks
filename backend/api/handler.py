@@ -71,7 +71,7 @@ def wedding_route(path):
         return None
 
     index = segments.index("weddings")
-    if len(segments) <= index + 2:
+    if len(segments) < index + 2:
         return None
 
     wedding_id = segments[index + 1]
@@ -116,6 +116,18 @@ def lambda_handler(event, context):
 
 def get_wedding_resource(wedding_id, resource):
     try:
+        if resource == "":
+            wedding = repository.get_wedding(wedding_id)
+            if wedding is None:
+                return response(404, {
+                    "status": "not_found",
+                    "message": "Wedding not found"
+                })
+            return response(200, {
+                "weddingId": wedding_id,
+                "wedding": wedding,
+            })
+
         if resource == "guests":
             return response(200, {
                 "weddingId": wedding_id,
@@ -168,6 +180,18 @@ def post_wedding_resource(wedding_id, resource, event):
         if not isinstance(body, dict):
             return response(400, {
                 "message": "Request body must be a JSON object"
+            })
+
+        if resource == "":
+            details = body.get("details", body)
+            if not isinstance(details, dict):
+                return response(400, {
+                    "message": "Wedding details must be a JSON object"
+                })
+            repository.create_wedding(wedding_id, details=details)
+            return response(200, {
+                "status": "success",
+                "weddingId": wedding_id,
             })
 
         if resource == "guests":

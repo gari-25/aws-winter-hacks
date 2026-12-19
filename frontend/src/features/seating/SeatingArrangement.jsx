@@ -11,6 +11,9 @@ function SeatingArrangement({
   onGenerateAllocation,
   isGenerating = false,
   onReassignGuest,
+  onExportCsv,
+  onExportPdf,
+  exportingFormat = null,
 }) {
   const [dragGuest, setDragGuest] = useState(null);
   const [dragOverTableId, setDragOverTableId] = useState(null);
@@ -152,6 +155,38 @@ function SeatingArrangement({
           <strong>{violations.length}</strong>
         </div>
       </section>
+
+      {(onExportCsv || onExportPdf) && (
+        <div className="seating-export-bar">
+          <span className="seating-eyebrow">EXPORT SEATING PLAN</span>
+          <div className="seating-export-buttons">
+            {onExportCsv && (
+              <button
+                type="button"
+                className="export-button"
+                onClick={onExportCsv}
+                disabled={exportingFormat !== null}
+              >
+                {exportingFormat === "csv"
+                  ? "Preparing CSV…"
+                  : "Export CSV"}
+              </button>
+            )}
+            {onExportPdf && (
+              <button
+                type="button"
+                className="export-button"
+                onClick={onExportPdf}
+                disabled={exportingFormat !== null}
+              >
+                {exportingFormat === "pdf"
+                  ? "Preparing PDF…"
+                  : "Export PDF"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {moveMessage && (
         <p
