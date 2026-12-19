@@ -1,5 +1,9 @@
 
 import { useState, useRef } from "react";
+import "./App.css";
+import navbarFrame from "./assets/ornaments/navbar-frame.png";
+import activeTabFrame from "./assets/ornaments/active-tab-frame.png";
+import goldDivider from "./assets/ornaments/gold-divider.png";
 import GuestManagement from "./features/guests/GuestManagement";
 import TableConfiguration from "./features/tables/TableConfiguration";
 import SeatingArrangement from "./features/seating/SeatingArrangement";
@@ -150,59 +154,93 @@ export default function App() {
       setIsGenerating(false);
     }
   }
-
+ 
   return (
-    <div>
+    <div className="app-shell">
+      <header className="app-header">
+        <p className="app-eyebrow">The Celebration Begins Here</p>
+
+        <h1 className="app-title">
+          Shaadi <span>Seating</span> Solver
+        </h1>
+
+        <p className="app-subtitle">
+          Thoughtful seating. Seamless celebrations.
+        </p>
+      </header>      
+      
       <nav className="preview-toolbar" aria-label="Main navigation">
+        <div className="nav-ornament-frame" aria-hidden="true">
+          <img src={navbarFrame} alt="" />
+        </div>
+
         <button
           type="button"
           className={activeTab === "guests" ? "active" : ""}
+          aria-current={activeTab === "guests" ? "page" : undefined}
           onClick={() => setActiveTab("guests")}
         >
-          Guests ({guests.length})
+          {activeTab === "guests" && (
+            <img className="nav-active-frame" src={activeTabFrame} alt="" />
+          )}
+          <span>Guests ({guests.length})</span>
         </button>
+
+        <img className="nav-divider" src={goldDivider} alt="" aria-hidden="true" />
 
         <button
           type="button"
           className={activeTab === "tables" ? "active" : ""}
+          aria-current={activeTab === "tables" ? "page" : undefined}
           onClick={() => setActiveTab("tables")}
         >
-          Tables ({tables.length})
+          {activeTab === "tables" && (
+            <img className="nav-active-frame" src={activeTabFrame} alt="" />
+          )}
+          <span>Tables ({tables.length})</span>
         </button>
+
+        <img className="nav-divider" src={goldDivider} alt="" aria-hidden="true" />
 
         <button
           type="button"
           className={activeTab === "seating" ? "active" : ""}
+          aria-current={activeTab === "seating" ? "page" : undefined}
           onClick={() => setActiveTab("seating")}
         >
-          Seating Plan
+          {activeTab === "seating" && (
+            <img className="nav-active-frame" src={activeTabFrame} alt="" />
+          )}
+          <span>Seating Plan</span>
         </button>
       </nav>
 
-      {activeTab === "guests" && (
-        <GuestManagement
-          guests={guests}
-          onGuestsChange={handleGuestsChange}
-        />
-      )}
+      <main className="app-main">
+        {activeTab === "guests" && (
+          <GuestManagement
+            guests={guests}
+            onGuestsChange={handleGuestsChange}
+          />
+        )}
 
-      {activeTab === "tables" && (
-        <TableConfiguration
-          initialTables={tables}
-          onTablesChange={handleTablesChange}
-          assignments={allocationResult?.assignments || []}
-        />
-      )}
+        {activeTab === "tables" && (
+          <TableConfiguration
+            initialTables={tables}
+            onTablesChange={handleTablesChange}
+            assignments={allocationResult?.assignments || []}
+          />
+        )}
 
-      {activeTab === "seating" && (
-        <SeatingArrangement
-          tables={tables}
-          guests={guests}
-          allocationResult={allocationResult}
-          onGenerateAllocation={handleGenerateAllocation}
-          isGenerating={isGenerating}
-        />
-      )}
+        {activeTab === "seating" && (
+          <SeatingArrangement
+            tables={tables}
+            guests={guests}
+            allocationResult={allocationResult}
+            onGenerateAllocation={handleGenerateAllocation}
+            isGenerating={isGenerating}
+          />
+        )}
+      </main>
     </div>
   );
 }
