@@ -1,0 +1,14 @@
+{
+  "AllowOrigins": [
+    "https://aws-winter-hacks.amplify.app"
+  ],
+  "AllowMethods": [
+    "POST",
+    "OPTIONS"
+  ],
+  "AllowHeaders": [
+    "content-type",
+    "authorization"
+  ],
+  "MaxAge": 300
+}

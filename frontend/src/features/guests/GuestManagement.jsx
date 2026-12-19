@@ -33,7 +33,7 @@ const SAMPLE_GUESTS = [
   },
 ];
 
-export default function GuestManagement({ guests: externalGuests, onGuestsChange }) {
+export default function GuestManagement({ guests: externalGuests, onGuestsChange, onGuestsPersisted }) {
   const [internalGuests, setInternalGuests] = useState(SAMPLE_GUESTS);
   const [editingGuest, setEditingGuest] = useState(null);
 
@@ -41,30 +41,31 @@ export default function GuestManagement({ guests: externalGuests, onGuestsChange
   const setGuests = onGuestsChange ?? setInternalGuests;
 
   function handleSaveGuest(guestData) {
-    setGuests((prev) => {
-      const exists = prev.some((g) => g.id === guestData.id);
-      if (exists) {
-        return prev.map((g) => (g.id === guestData.id ? guestData : g));
-      }
-      return [...prev, guestData];
-    });
+    const exists = guests.some((g) => g.id === guestData.id);
+    const nextGuests = exists
+      ? guests.map((g) => (g.id === guestData.id ? guestData : g))
+      : [...guests, guestData];
+
+    setGuests(nextGuests);
     setEditingGuest(null);
+    onGuestsPersisted?.(nextGuests, { type: "upsert", guest: guestData });
   }
 
   function handleDeleteGuest(guestId) {
-    setGuests((prev) =>
-      prev
-        .filter((g) => g.id !== guestId)
-        .map((g) => ({
-          ...g,
-          mustSeparateFrom: (g.mustSeparateFrom || []).filter(
-            (id) => id !== guestId
-          ),
-        }))
-    );
+    const nextGuests = guests
+      .filter((g) => g.id !== guestId)
+      .map((g) => ({
+        ...g,
+        mustSeparateFrom: (g.mustSeparateFrom || []).filter(
+          (id) => id !== guestId
+        ),
+      }));
+
+    setGuests(nextGuests);
     if (editingGuest && editingGuest.id === guestId) {
       setEditingGuest(null);
     }
+    onGuestsPersisted?.(nextGuests, { type: "delete", guestId });
   }
 
   return (
