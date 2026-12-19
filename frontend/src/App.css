@@ -21,31 +21,68 @@
     #171416;
 }
 
-/* ---------- Header ---------- */
+/* =========================================
+   ORNAMENTAL HEADER
+========================================= */
 
 .app-header {
   position: relative;
-  padding: 34px 6% 25px;
-  text-align: center;
-  border-bottom: 1px solid rgba(212, 175, 90, 0.22);
+  isolation: isolate;
   overflow: hidden;
+  padding: 30px 110px 24px;
+  text-align: center;
+  border-bottom: 1px solid rgba(212, 175, 90, 0.25);
 }
 
-.app-header::before,
-.app-header::after {
-  content: "✦";
+.header-content {
+  position: relative;
+  z-index: 2;
+}
+
+.header-floral {
   position: absolute;
-  top: 42%;
-  color: rgba(212, 175, 90, 0.48);
-  font-size: 22px;
+  top: 8px;
+  width: 95px;
+  height: 95px;
+  object-fit: contain;
+  opacity: 0.9;
+  pointer-events: none;
 }
 
-.app-header::before {
-  left: 8%;
+.header-floral-left {
+  left: 28px;
 }
 
-.app-header::after {
-  right: 8%;
+.header-floral-right {
+  right: 28px;
+  transform: scaleX(-1);
+}
+
+.header-divider {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  margin: 7px auto 0;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 38px 18px 26px;
+  }
+
+  .header-floral {
+    width: 55px;
+    height: 55px;
+  }
+
+  .header-floral-left {
+    left: 0;
+  }
+
+  .header-floral-right {
+    right: 0;
+  }
 }
 
 .app-eyebrow {
@@ -93,7 +130,7 @@
   align-items: center;
   justify-content: center;
 
-  width: min(100% - 40px, 900px);
+  width: min(calc(100% - 40px), 1200px);
   min-height: 112px;
 
   margin: 28px auto 36px;
@@ -198,15 +235,21 @@
 
 .nav-active-frame {
   position: absolute;
-  inset: 0;
 
+  /* Position the image at the centre of the button */
+  top: 50%;
+  left: 50%;
+
+  /* Control dimensions independently */
   width: 100%;
   height: 100%;
 
-  object-fit: fill;
-  display: block;
+  transform: translate(-50%, -50%);
 
-  z-index: 1;
+  display: block;
+  object-fit: fill;
+
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -365,5 +408,73 @@
 @media (prefers-reduced-motion: reduce) {
   .preview-toolbar button {
     transition: none;
+  }
+}
+
+/* =========================================
+   ORNAMENTAL PAGE END
+========================================= */
+
+.app-page-end {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 50px;
+  margin: 0 auto;
+}
+
+/* Fine metallic line connecting both corners */
+.app-page-end::before {
+  content: "";
+  position: absolute;
+  left: 78px;
+  right: 78px;
+  bottom: 12px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(169, 137, 80, 0.7) 12%,
+    rgba(212, 175, 90, 0.8) 50%,
+    rgba(169, 137, 80, 0.7) 88%,
+    transparent
+  );
+}
+
+.page-end-corner {
+  position: absolute;
+  bottom: 0;
+
+  width: 112px;
+  height: auto;
+
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+
+.page-end-corner-left {
+  left: 0;
+}
+
+.page-end-corner-right {
+  right: 0;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+  .app-page-end {
+    height: 72px;
+    margin-top: 18px;
+  }
+
+  .page-end-corner {
+    width: 78px;
+  }
+
+  .app-page-end::before {
+    left: 55px;
+    right: 55px;
+    bottom: 9px;
   }
 }

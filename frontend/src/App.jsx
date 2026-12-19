@@ -1,6 +1,9 @@
 
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
+import cornerLeft from "./assets/ornaments/corner-left.png";
+import cornerRight from "./assets/ornaments/corner-right.png";
+import floralCorner from "./assets/ornaments/floral-corner.png";
 import navbarFrame from "./assets/ornaments/navbar-frame.png";
 import activeTabFrame from "./assets/ornaments/active-tab-frame.png";
 import goldDivider from "./assets/ornaments/gold-divider.png";
@@ -319,17 +322,44 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      
       <header className="app-header">
-        <p className="app-eyebrow">The Celebration Begins Here</p>
+        <img
+          src={floralCorner}
+          className="header-floral header-floral-left"
+          alt=""
+          aria-hidden="true"
+        />
 
-        <h1 className="app-title">
-          Shaadi <span>Seating</span> Solver
-        </h1>
+        <img
+          src={floralCorner}
+          className="header-floral header-floral-right"
+          alt=""
+          aria-hidden="true"
+        />
 
-        <p className="app-subtitle">
-          Thoughtful seating. Seamless celebrations.
-        </p>
-      </header>      
+        <div className="header-content">
+          <p className="app-eyebrow">
+            The Celebration Begins Here
+          </p>
+
+          <h1 className="app-title">
+            Shaadi <span>Seating</span> Solver
+          </h1>
+
+          <p className="app-subtitle">
+            Thoughtful seating. Seamless celebrations.
+          </p>
+
+          <img
+            src={goldDivider}
+            className="header-divider"
+            alt=""
+            aria-hidden="true"
+          />
+        </div>
+      </header>
+      
       
       <nav className="preview-toolbar" aria-label="Main navigation">
         <div className="nav-ornament-frame" aria-hidden="true">
@@ -425,6 +455,20 @@ export default function App() {
             exportsEnabled={isApiConfigured()}
           />
         )}
+
+        <div className="app-page-end" aria-hidden="true">
+          <img
+            src={cornerLeft}
+            className="page-end-corner page-end-corner-left"
+            alt=""
+          />
+
+          <img
+            src={cornerRight}
+            className="page-end-corner page-end-corner-right"
+            alt=""
+          />
+        </div>
       </main>
     </div>
   );
