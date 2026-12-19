@@ -13,6 +13,7 @@ import {
   getWeddingTables,
   saveWeddingGuest,
   deleteWeddingGuest,
+  replaceWeddingTables,
   reassignGuest,
 } from "./services/api";
 import {
@@ -132,6 +133,20 @@ export default function App() {
   function handleTablesChange(nextTables) {
     setTables(nextTables);
     setAllocationResult(null);
+
+    // Persist the table configuration independently of allocation.
+    if (isApiConfigured()) {
+      replaceWeddingTables(weddingId, nextTables).catch((err) => {
+        setAllocationResult({
+          status: "error",
+          assignments: [],
+          unassignedGuests: [],
+          constraintViolations: [
+            err.message || "Could not save table changes.",
+          ],
+        });
+      });
+    }
   }
 
   async function handleGenerateAllocation(overrides = {}) {
@@ -407,6 +422,7 @@ export default function App() {
             onExportCsv={() => handleExportPlan("csv")}
             onExportPdf={() => handleExportPlan("pdf")}
             exportingFormat={exportingFormat}
+            exportsEnabled={isApiConfigured()}
           />
         )}
       </main>

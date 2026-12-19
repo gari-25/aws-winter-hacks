@@ -14,6 +14,7 @@ function SeatingArrangement({
   onExportCsv,
   onExportPdf,
   exportingFormat = null,
+  exportsEnabled = true,
 }) {
   const [dragGuest, setDragGuest] = useState(null);
   const [dragOverTableId, setDragOverTableId] = useState(null);
@@ -160,12 +161,17 @@ function SeatingArrangement({
         <div className="seating-export-bar">
           <span className="seating-eyebrow">EXPORT SEATING PLAN</span>
           <div className="seating-export-buttons">
+            {!exportsEnabled && (
+              <span className="seating-export-note">
+                Exports require the API to be configured (VITE_API_URL).
+              </span>
+            )}
             {onExportCsv && (
               <button
                 type="button"
                 className="export-button"
                 onClick={onExportCsv}
-                disabled={exportingFormat !== null}
+                disabled={exportingFormat !== null || !exportsEnabled}
               >
                 {exportingFormat === "csv"
                   ? "Preparing CSV…"
@@ -177,7 +183,7 @@ function SeatingArrangement({
                 type="button"
                 className="export-button"
                 onClick={onExportPdf}
-                disabled={exportingFormat !== null}
+                disabled={exportingFormat !== null || !exportsEnabled}
               >
                 {exportingFormat === "pdf"
                   ? "Preparing PDF…"

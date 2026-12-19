@@ -412,7 +412,7 @@ class TestReassignGuest(unittest.TestCase):
         repo.get_tables.return_value = (
             self.TABLES if tables is None else tables
         )
-        repo.get_latest_seating_plan.return_value = (
+        repo.get_latest_valid_seating_plan.return_value = (
             self.PLAN if plan is self._DEFAULT else plan
         )
         repo.save_seating_plan.return_value = "plan-123"
@@ -546,6 +546,31 @@ class TestReassignGuest(unittest.TestCase):
         self._mock_repo(repo, plan=None)
         response = self._reassign("G003", "T01")
         self.assertEqual(response["statusCode"], 409)
+        repo.save_seating_plan.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_no_valid_plan_rejects_reassign(self, repo):
+        # Only an infeasible plan exists -> latest-valid returns None.
+        self._mock_repo(repo, plan=None)
+        response = self._reassign("G003", "T01")
+        data = json.loads(response["body"])
+        self.assertEqual(response["statusCode"], 409)
+        self.assertEqual(data["status"], "no_plan")
+        repo.get_latest_valid_seating_plan.assert_called_once_with("W1")
+        repo.get_latest_seating_plan.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_existing_violations_are_preserved(self, repo):
+        plan = dict(self.PLAN)
+        plan["constraintViolations"] = ["Prior issue noted"]
+        self._mock_repo(repo, plan=plan)
+
+        response = self._reassign("G003", "T01")
+        self.assertEqual(response["statusCode"], 200)
+
+        saved = repo.save_seating_plan.call_args[0][1]
+        self.assertEqual(saved["constraintViolations"],
+                         ["Prior issue noted"])
 
     @patch("backend.api.handler.repository")
     def test_missing_fields(self, repo):
@@ -574,6 +599,128 @@ class TestReassignGuest(unittest.TestCase):
         response = self._reassign("G003", "T01")
         self.assertEqual(response["statusCode"], 503)
         # The previous plan document is untouched (append-only store).
+
+
+class TestReplaceTables(unittest.TestCase):
+    """POST /weddings/{id}/tables/replace"""
+
+    TABLES = [
+        {"id": "T01", "capacity": 8, "zone": "quiet",
+         "wheelchairSpaces": 2},
+        {"id": "T02", "capacity": 6, "zone": "normal",
+         "wheelchairSpaces": 0},
+    ]
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_success(self, repo):
+        repo.replace_tables.return_value = 2
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": self.TABLES},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 200)
+        data = json.loads(response["body"])
+        self.assertEqual(data["status"], "success")
+        self.assertEqual(data["count"], 2)
+        repo.create_wedding.assert_called_once_with("W1")
+        saved = repo.replace_tables.call_args[0][1]
+        self.assertEqual(len(saved), 2)
+        self.assertEqual(saved[0]["id"], "T01")
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_empty_list(self, repo):
+        repo.replace_tables.return_value = 0
+        response = handler.lambda_handler(
+            api_event(
+                "POST", "/weddings/W1/tables/replace", {"tables": []}
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 200)
+        repo.replace_tables.assert_called_once_with("W1", [])
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_not_a_list(self, repo):
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": "nope"},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+        repo.replace_tables.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_duplicate_ids(self, repo):
+        tables = [self.TABLES[0], dict(self.TABLES[0])]
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": tables},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+        repo.replace_tables.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_invalid_zone(self, repo):
+        tables = [dict(self.TABLES[0], zone="ballroom")]
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": tables},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_invalid_capacity(self, repo):
+        tables = [dict(self.TABLES[0], capacity=0)]
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": tables},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_wheelchair_exceeds_capacity(self, repo):
+        tables = [dict(self.TABLES[0], capacity=1, wheelchairSpaces=2)]
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": tables},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+
+    @patch("backend.api.handler.repository")
+    def test_replace_tables_db_error(self, repo):
+        repo.replace_tables.side_effect = RepositoryError("db down")
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/tables/replace",
+                {"tables": self.TABLES},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 503)
 
 
 class TestWeddingRoutes(unittest.TestCase):

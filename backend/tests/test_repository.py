@@ -259,6 +259,38 @@ class TestGuests(unittest.TestCase):
         )
         self.assertEqual(guest["name"], "Aarav")
 
+    def test_get_guests_strips_internal_fields(self):
+        """Regression: Mongo internals must never reach Guest(**data)."""
+        db = make_db()
+        dirty = {
+            "_id": "665f1f77bcf86cd799439011",
+            "weddingId": "W123",
+            "id": "G001",
+            "name": "Aarav",
+            "familyId": "F001",
+            "isElderly": True,
+            "wheelchairRequired": False,
+            "avoidDraft": True,
+            "mustSeparateFrom": ["G002"],
+            "createdAt": "2026-01-01T00:00:00+00:00",
+            "updatedAt": "2026-01-02T00:00:00+00:00",
+            "internalNote": "should not leak",
+        }
+        db[COLLECTION_GUESTS].find.return_value = [dirty]
+
+        guests = get_guests("W123", db=db)
+
+        self.assertEqual(len(guests), 1)
+        guest = guests[0]
+        for internal in ("_id", "weddingId", "createdAt", "updatedAt",
+                         "internalNote"):
+            self.assertNotIn(internal, guest)
+
+        # The cleaned dict must be directly usable by the allocator.
+        rebuilt = Guest(**guest)
+        self.assertEqual(rebuilt.id, "G001")
+        self.assertEqual(rebuilt.mustSeparateFrom, ["G002"])
+
     def test_update_guest(self):
         db = make_db()
         db[COLLECTION_GUESTS].update_one.return_value.matched_count = 1
@@ -316,6 +348,30 @@ class TestTables(unittest.TestCase):
             {"weddingId": "W123"}
         )
         self.assertEqual(tables[0]["id"], "T01")
+
+    def test_get_tables_strips_internal_fields(self):
+        """Regression: Mongo internals must never reach Table(**data)."""
+        db = make_db()
+        dirty = {
+            "_id": "665f1f77bcf86cd799439012",
+            "weddingId": "W123",
+            "id": "T01",
+            "capacity": 8,
+            "zone": "quiet",
+            "wheelchairSpaces": 2,
+            "createdAt": "2026-01-01T00:00:00+00:00",
+        }
+        db[COLLECTION_TABLES].find.return_value = [dirty]
+
+        tables = get_tables("W123", db=db)
+
+        table = tables[0]
+        for internal in ("_id", "weddingId", "createdAt"):
+            self.assertNotIn(internal, table)
+
+        rebuilt = Table(**table)
+        self.assertEqual(rebuilt.id, "T01")
+        self.assertEqual(rebuilt.capacity, 8)
 
     def test_get_table(self):
         db = make_db()

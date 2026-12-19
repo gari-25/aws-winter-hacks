@@ -31,6 +31,16 @@ export function getWeddingTables(weddingId) {
   return request(`/weddings/${encodeURIComponent(weddingId)}/tables`);
 }
 
+export function replaceWeddingTables(weddingId, tables) {
+  return request(
+    `/weddings/${encodeURIComponent(weddingId)}/tables/replace`,
+    {
+      method: "POST",
+      body: JSON.stringify({ tables }),
+    }
+  );
+}
+
 export function getLatestSeatingPlan(weddingId) {
   return request(
     `/weddings/${encodeURIComponent(weddingId)}/seating-plans/latest`

@@ -70,6 +70,33 @@ def _serialize_doc(doc):
     return {key: _serialize(value) for key, value in doc.items()}
 
 
+# Fields exposed by the public API contract. MongoDB internals
+# (_id, weddingId, createdAt, updatedAt, ...) are stripped so stored
+# documents can be fed back into Guest(**data) / Table(**data).
+GUEST_PUBLIC_FIELDS = (
+    "id",
+    "name",
+    "familyId",
+    "isElderly",
+    "wheelchairRequired",
+    "avoidDraft",
+    "mustSeparateFrom",
+)
+
+TABLE_PUBLIC_FIELDS = (
+    "id",
+    "capacity",
+    "zone",
+    "wheelchairSpaces",
+)
+
+
+def _public_doc(doc, fields):
+    if doc is None:
+        return None
+    return {key: doc[key] for key in fields if key in doc}
+
+
 def _to_document(obj):
     if is_dataclass(obj):
         return asdict(obj)
@@ -218,18 +245,22 @@ def get_guests(wedding_id, db=None):
         cursor = database[COLLECTION_GUESTS].find(
             {"weddingId": wedding_id}
         )
-        return [_serialize_doc(doc) for doc in cursor]
+        return [
+            _public_doc(_serialize_doc(doc), GUEST_PUBLIC_FIELDS)
+            for doc in cursor
+        ]
 
     return _wrap_errors("retrieve guests", lambda: _find(_resolve_db(db)))
 
 
 def get_guest(wedding_id, guest_id, db=None):
     def _find(database):
-        return _serialize_doc(
+        doc = _serialize_doc(
             database[COLLECTION_GUESTS].find_one(
                 {"weddingId": wedding_id, "id": guest_id}
             )
         )
+        return _public_doc(doc, GUEST_PUBLIC_FIELDS)
 
     return _wrap_errors("retrieve guest", lambda: _find(_resolve_db(db)))
 
@@ -299,18 +330,22 @@ def get_tables(wedding_id, db=None):
         cursor = database[COLLECTION_TABLES].find(
             {"weddingId": wedding_id}
         )
-        return [_serialize_doc(doc) for doc in cursor]
+        return [
+            _public_doc(_serialize_doc(doc), TABLE_PUBLIC_FIELDS)
+            for doc in cursor
+        ]
 
     return _wrap_errors("retrieve tables", lambda: _find(_resolve_db(db)))
 
 
 def get_table(wedding_id, table_id, db=None):
     def _find(database):
-        return _serialize_doc(
+        doc = _serialize_doc(
             database[COLLECTION_TABLES].find_one(
                 {"weddingId": wedding_id, "id": table_id}
             )
         )
+        return _public_doc(doc, TABLE_PUBLIC_FIELDS)
 
     return _wrap_errors("retrieve table", lambda: _find(_resolve_db(db)))
 

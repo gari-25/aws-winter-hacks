@@ -13,6 +13,7 @@ except ImportError:  # pragma: no cover - allows local unit tests
 
 from backend.database import repository
 from backend.database.repository import RepositoryError
+from backend.validators.constraints import VALID_ZONES
 
 logger = logging.getLogger(__name__)
 
@@ -197,6 +198,9 @@ def post_wedding_resource(wedding_id, resource, event):
         if resource == "guests":
             return upsert_guest(wedding_id, body)
 
+        if resource == "tables/replace":
+            return replace_tables(wedding_id, body)
+
         if resource == "guests/delete":
             return delete_guest(wedding_id, body)
 
@@ -343,7 +347,9 @@ def reassign_guest(wedding_id, body):
 
     guests = repository.get_guests(wedding_id)
     tables = repository.get_tables(wedding_id)
-    plan = repository.get_latest_seating_plan(wedding_id)
+    # Manual moves always start from the latest VALID plan so an
+    # infeasible result can never be converted into a "success".
+    plan = repository.get_latest_valid_seating_plan(wedding_id)
 
     guest = next((g for g in guests if g.get("id") == guest_id), None)
     if guest is None:
@@ -362,7 +368,10 @@ def reassign_guest(wedding_id, body):
     if plan is None:
         return response(409, {
             "status": "no_plan",
-            "message": "Generate a seating plan before reassigning guests"
+            "message": (
+                "No valid seating plan exists for this wedding. "
+                "Generate a successful allocation before reassigning."
+            )
         })
 
     # Remember whether the guest already sits at the destination before
@@ -469,7 +478,9 @@ def reassign_guest(wedding_id, body):
         "status": "success",
         "assignments": assignments,
         "unassignedGuests": unassigned,
-        "constraintViolations": [],
+        # Carry forward any violations already present on the source
+        # plan instead of silently clearing them.
+        "constraintViolations": plan.get("constraintViolations") or [],
     }
 
     plan_id = repository.save_seating_plan(
@@ -483,6 +494,70 @@ def reassign_guest(wedding_id, body):
         "weddingId": wedding_id,
         "planId": plan_id,
         "result": new_plan,
+    })
+
+
+def normalize_table(data):
+    """Validate one table payload. Returns (table_dict, error)."""
+    if not isinstance(data, dict):
+        return None, "Each table must be a JSON object"
+
+    table_id = data.get("id")
+    if not isinstance(table_id, str) or not table_id.strip():
+        return None, "Table 'id' must be a non-empty string"
+
+    capacity = data.get("capacity")
+    if type(capacity) is not int or capacity <= 0:
+        return None, f"Table {table_id} has invalid capacity"
+
+    zone = data.get("zone")
+    if zone not in VALID_ZONES:
+        return None, f"Table {table_id} has invalid zone '{zone}'"
+
+    ws = data.get("wheelchairSpaces")
+    if type(ws) is not int or ws < 0:
+        return None, f"Table {table_id} has invalid wheelchairSpaces"
+    if ws > capacity:
+        return None, (
+            f"Table {table_id} wheelchair spaces exceed capacity"
+        )
+
+    return {
+        "id": table_id.strip(),
+        "capacity": capacity,
+        "zone": zone,
+        "wheelchairSpaces": ws,
+    }, None
+
+
+def replace_tables(wedding_id, body):
+    """Replace all tables for a wedding (used by table configuration)."""
+    tables = body.get("tables")
+
+    if not isinstance(tables, list):
+        return response(400, {"message": "'tables' must be a list"})
+
+    normalized = []
+    seen_ids = set()
+
+    for item in tables:
+        table, error = normalize_table(item)
+        if error:
+            return response(400, {"message": error})
+        if table["id"] in seen_ids:
+            return response(400, {
+                "message": f"Duplicate table ID: {table['id']}"
+            })
+        seen_ids.add(table["id"])
+        normalized.append(table)
+
+    repository.create_wedding(wedding_id)
+    count = repository.replace_tables(wedding_id, normalized)
+
+    return response(200, {
+        "status": "success",
+        "weddingId": wedding_id,
+        "count": count,
     })
 
 
