@@ -1,5 +1,17 @@
 {
-  "AllowOrigins": ["http://localhost:5173"],
-  "AllowMethods": ["GET", "POST", "OPTIONS"],
-  "AllowHeaders": ["content-type"]
+  "AllowOrigins": [
+    "https://aws-winter-hacks.amplify.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+  ],
+  "AllowMethods": [
+    "GET",
+    "POST",
+    "OPTIONS"
+  ],
+  "AllowHeaders": [
+    "content-type",
+    "authorization"
+  ],
+  "MaxAge": 300
 }
