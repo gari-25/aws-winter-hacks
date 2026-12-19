@@ -13,6 +13,7 @@ import {
   getWeddingTables,
   saveWeddingGuest,
   deleteWeddingGuest,
+  reassignGuest,
 } from "./services/api";
 
 const INITIAL_GUESTS = [
@@ -250,6 +251,23 @@ export default function App() {
     await handleGenerateAllocation({ guests: nextGuests, tables });
   }
 
+  // Move a guest to another table. The backend validates the move and
+  // stores a new seating-plan version; the UI only updates when the
+  // backend confirms success.
+  async function handleReassignGuest(guestId, toTableId) {
+    if (!isApiConfigured()) {
+      throw new Error("Seating changes require the API to be configured.");
+    }
+
+    const data = await reassignGuest(weddingId, guestId, toTableId);
+
+    if (data?.result) {
+      setAllocationResult(data.result);
+    }
+
+    return data?.result;
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -351,6 +369,7 @@ export default function App() {
             allocationResult={allocationResult}
             onGenerateAllocation={handleGenerateAllocation}
             isGenerating={isGenerating}
+            onReassignGuest={handleReassignGuest}
           />
         )}
       </main>

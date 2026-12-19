@@ -353,6 +353,229 @@ class TestAllocateRoutes(unittest.TestCase):
         self.assertNotIn("throttled", response["body"])
 
 
+def make_guest(gid, **overrides):
+    guest = {
+        "weddingId": "W1",
+        "id": gid,
+        "name": f"Guest {gid}",
+        "familyId": "F1",
+        "isElderly": False,
+        "wheelchairRequired": False,
+        "avoidDraft": False,
+        "mustSeparateFrom": [],
+    }
+    guest.update(overrides)
+    return guest
+
+
+def make_table(tid, capacity=4, zone="normal", ws=0):
+    return {
+        "weddingId": "W1",
+        "id": tid,
+        "capacity": capacity,
+        "zone": zone,
+        "wheelchairSpaces": ws,
+    }
+
+
+class TestReassignGuest(unittest.TestCase):
+    """POST /weddings/{id}/seating-plans/reassign"""
+
+    GUESTS = [
+        make_guest("G001"),
+        make_guest("G002", wheelchairRequired=True),
+        make_guest("G003", avoidDraft=True),
+        make_guest("G004"),
+    ]
+    TABLES = [
+        make_table("T01", capacity=3, zone="quiet", ws=1),
+        make_table("T02", capacity=2, zone="drafty", ws=0),
+        make_table("T03", capacity=4, zone="normal", ws=0),
+    ]
+    PLAN = {
+        "weddingId": "W1",
+        "status": "success",
+        "assignments": [
+            {"tableId": "T01", "guestIds": ["G001", "G002"]},
+            {"tableId": "T03", "guestIds": ["G003"]},
+        ],
+        "unassignedGuests": ["G004"],
+        "constraintViolations": [],
+    }
+
+    _DEFAULT = object()
+
+    def _mock_repo(self, repo, guests=None, tables=None, plan=_DEFAULT):
+        repo.get_guests.return_value = (
+            self.GUESTS if guests is None else guests
+        )
+        repo.get_tables.return_value = (
+            self.TABLES if tables is None else tables
+        )
+        repo.get_latest_seating_plan.return_value = (
+            self.PLAN if plan is self._DEFAULT else plan
+        )
+        repo.save_seating_plan.return_value = "plan-123"
+
+    def _reassign(self, guest_id, table_id):
+        return handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/seating-plans/reassign",
+                {"guestId": guest_id, "toTableId": table_id},
+            ),
+            None,
+        )
+
+    @patch("backend.api.handler.repository")
+    def test_valid_move_between_tables(self, repo):
+        self._mock_repo(repo)
+        response = self._reassign("G003", "T01")
+
+        self.assertEqual(response["statusCode"], 200)
+        data = json.loads(response["body"])
+        self.assertEqual(data["status"], "success")
+        self.assertEqual(data["planId"], "plan-123")
+
+        result = data["result"]
+        t01 = next(a for a in result["assignments"]
+                   if a["tableId"] == "T01")
+        self.assertIn("G003", t01["guestIds"])
+        # Guest removed from previous table; empty table dropped.
+        self.assertFalse(
+            any("G003" in a["guestIds"] and a["tableId"] != "T01"
+                for a in result["assignments"])
+        )
+        self.assertNotIn(
+            "T03", [a["tableId"] for a in result["assignments"]]
+        )
+
+        repo.save_seating_plan.assert_called_once()
+        saved = repo.save_seating_plan.call_args[0][1]
+        self.assertEqual(saved["status"], "success")
+        self.assertEqual(saved["constraintViolations"], [])
+
+    @patch("backend.api.handler.repository")
+    def test_assign_unassigned_guest(self, repo):
+        self._mock_repo(repo)
+        response = self._reassign("G004", "T03")
+
+        self.assertEqual(response["statusCode"], 200)
+        result = json.loads(response["body"])["result"]
+        t03 = next(a for a in result["assignments"]
+                   if a["tableId"] == "T03")
+        self.assertIn("G004", t03["guestIds"])
+        self.assertNotIn("G004", result["unassignedGuests"])
+
+    @patch("backend.api.handler.repository")
+    def test_move_to_same_table_rejected(self, repo):
+        self._mock_repo(repo)
+        response = self._reassign("G001", "T01")
+        self.assertEqual(response["statusCode"], 400)
+        self.assertEqual(
+            json.loads(response["body"])["status"], "invalid_move"
+        )
+        repo.save_seating_plan.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_capacity_violation(self, repo):
+        plan = dict(self.PLAN)
+        plan["assignments"] = [
+            {"tableId": "T02", "guestIds": ["G004"]},
+        ]
+        tables = [make_table("T02", capacity=1, zone="normal", ws=0)]
+        self._mock_repo(repo, tables=tables, plan=plan)
+
+        response = self._reassign("G003", "T02")
+        self.assertEqual(response["statusCode"], 400)
+        self.assertIn("capacity", json.loads(response["body"])["message"])
+        repo.save_seating_plan.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_wheelchair_violation(self, repo):
+        # G002 needs a wheelchair; T02 has zero wheelchair spaces.
+        self._mock_repo(repo)
+        response = self._reassign("G002", "T02")
+        self.assertEqual(response["statusCode"], 400)
+        self.assertIn(
+            "wheelchair", json.loads(response["body"])["message"]
+        )
+
+    @patch("backend.api.handler.repository")
+    def test_avoid_draft_violation(self, repo):
+        # G003 avoids drafts; T02 is a drafty table.
+        self._mock_repo(repo)
+        response = self._reassign("G003", "T02")
+        self.assertEqual(response["statusCode"], 400)
+        self.assertIn("draft", json.loads(response["body"])["message"])
+
+    @patch("backend.api.handler.repository")
+    def test_separation_violation(self, repo):
+        guests = [
+            make_guest("G001", mustSeparateFrom=["G003"]),
+            make_guest("G003"),
+        ]
+        tables = [make_table("T01", capacity=4)]
+        plan = {
+            "status": "success",
+            "assignments": [{"tableId": "T01", "guestIds": ["G001"]}],
+            "unassignedGuests": ["G003"],
+            "constraintViolations": [],
+        }
+        self._mock_repo(repo, guests=guests, tables=tables, plan=plan)
+
+        response = self._reassign("G003", "T01")
+        self.assertEqual(response["statusCode"], 400)
+        self.assertIn("cannot share", json.loads(response["body"])["message"])
+        repo.save_seating_plan.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_guest_not_found(self, repo):
+        self._mock_repo(repo)
+        response = self._reassign("G999", "T01")
+        self.assertEqual(response["statusCode"], 404)
+
+    @patch("backend.api.handler.repository")
+    def test_table_not_found(self, repo):
+        self._mock_repo(repo)
+        response = self._reassign("G003", "T99")
+        self.assertEqual(response["statusCode"], 404)
+
+    @patch("backend.api.handler.repository")
+    def test_no_plan_exists(self, repo):
+        self._mock_repo(repo, plan=None)
+        response = self._reassign("G003", "T01")
+        self.assertEqual(response["statusCode"], 409)
+
+    @patch("backend.api.handler.repository")
+    def test_missing_fields(self, repo):
+        response = handler.lambda_handler(
+            api_event(
+                "POST",
+                "/weddings/W1/seating-plans/reassign",
+                {"guestId": "G003"},
+            ),
+            None,
+        )
+        self.assertEqual(response["statusCode"], 400)
+        repo.get_guests.assert_not_called()
+
+    @patch("backend.api.handler.repository")
+    def test_db_failure_returns_503(self, repo):
+        repo.get_guests.side_effect = RepositoryError("db down")
+        response = self._reassign("G003", "T01")
+        self.assertEqual(response["statusCode"], 503)
+        self.assertNotIn("db down", response["body"])
+
+    @patch("backend.api.handler.repository")
+    def test_persistence_failure_returns_503_and_keeps_plan(self, repo):
+        self._mock_repo(repo)
+        repo.save_seating_plan.side_effect = RepositoryError("write failed")
+        response = self._reassign("G003", "T01")
+        self.assertEqual(response["statusCode"], 503)
+        # The previous plan document is untouched (append-only store).
+
+
 class TestErrorHandling(unittest.TestCase):
 
     @patch("backend.api.handler.repository")

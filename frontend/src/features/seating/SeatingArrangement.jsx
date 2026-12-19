@@ -1,3 +1,4 @@
+import { useState } from "react";
 import SeatingTable from "./SeatingTable";
 import UnassignedGuests from "./UnassignedGuests";
 import SeatingFloorPlan from "./SeatingFloorPlan";
@@ -9,7 +10,12 @@ function SeatingArrangement({
   allocationResult = null,
   onGenerateAllocation,
   isGenerating = false,
+  onReassignGuest,
 }) {
+  const [dragGuest, setDragGuest] = useState(null);
+  const [dragOverTableId, setDragOverTableId] = useState(null);
+  const [isReassigning, setIsReassigning] = useState(false);
+  const [moveMessage, setMoveMessage] = useState(null);
   const assignments = allocationResult?.assignments || [];
   const unassignedGuestIds = allocationResult?.unassignedGuests || [];
   const violations = allocationResult?.constraintViolations || [];
@@ -33,6 +39,76 @@ function SeatingArrangement({
   );
 
   const status = allocationResult?.status || "pending";
+  const canReassign = Boolean(onReassignGuest) && status !== "pending";
+
+  async function attemptMove(guestId, tableId) {
+    if (!canReassign || isReassigning || !guestId || !tableId) {
+      return;
+    }
+
+    const guest = guestMap.get(guestId);
+
+    setMoveMessage(null);
+    setIsReassigning(true);
+
+    try {
+      await onReassignGuest(guestId, tableId);
+      setMoveMessage({
+        type: "success",
+        text: `${guest?.name || guestId} moved to table ${tableId}.`,
+      });
+    } catch (err) {
+      setMoveMessage({
+        type: "error",
+        text: err.message || "Could not move guest. Please try again.",
+      });
+    } finally {
+      setIsReassigning(false);
+      setDragGuest(null);
+      setDragOverTableId(null);
+    }
+  }
+
+  const dnd = {
+    dragGuest,
+    dragOverTableId,
+    isReassigning,
+    canReassign,
+    guestProps: (guest) => ({
+      draggable: canReassign,
+      onDragStart: (event) => {
+        event.dataTransfer.setData("text/plain", guest.id);
+        event.dataTransfer.effectAllowed = "move";
+        setDragGuest(guest);
+      },
+      onDragEnd: () => {
+        setDragGuest(null);
+        setDragOverTableId(null);
+      },
+    }),
+    tableProps: (tableId) => ({
+      onDragOver: (event) => {
+        if (!canReassign) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        setDragOverTableId(tableId);
+      },
+      onDragLeave: (event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        setDragOverTableId((current) =>
+          current === tableId ? null : current
+        );
+      },
+      onDrop: (event) => {
+        event.preventDefault();
+        const guestId =
+          dragGuest?.id || event.dataTransfer.getData("text/plain");
+        setDragOverTableId(null);
+        attemptMove(guestId, tableId);
+      },
+    }),
+    selectMove: attemptMove,
+  };
 
   return (
     <main className="seating-arrangement">
@@ -77,6 +153,15 @@ function SeatingArrangement({
         </div>
       </section>
 
+      {moveMessage && (
+        <p
+          className={`seating-move-message ${moveMessage.type}`}
+          role="status"
+        >
+          {moveMessage.text}
+        </p>
+      )}
+
       {status === "pending" ? (
         <section className="seating-notice">
           <span className="seating-eyebrow">YOUR SEATING PLAN</span>
@@ -100,6 +185,7 @@ function SeatingArrangement({
           <SeatingFloorPlan
             tables={tables}
             assignmentMap={assignmentMap}
+            dnd={dnd}
           />
 
           <section className="seating-tables-section">
@@ -121,6 +207,8 @@ function SeatingArrangement({
                     key={table.id}
                     table={table}
                     guests={assignmentMap.get(table.id) || []}
+                    allGuests={guests}
+                    dnd={dnd}
                   />
                 ))}
               </div>
@@ -134,6 +222,8 @@ function SeatingArrangement({
           <UnassignedGuests
             guestIds={unassignedGuestIds}
             guests={guests}
+            tables={tables}
+            dnd={dnd}
           />
 
           <section className="constraint-section">

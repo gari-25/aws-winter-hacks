@@ -9,7 +9,7 @@ function getInitials(name, id) {
     .join("");
 }
 
-function SeatingFloorPlan({ tables = [], assignmentMap = new Map() }) {
+function SeatingFloorPlan({ tables = [], assignmentMap = new Map(), dnd }) {
   return (
     <section className="seating-floor-section">
       <div className="seating-section-heading">
@@ -40,10 +40,13 @@ function SeatingFloorPlan({ tables = [], assignmentMap = new Map() }) {
                 drafty: "Drafty",
               };
 
+              const isDropTarget = dnd?.dragOverTableId === table.id;
+
               return (
                 <article
-                  className={`floor-plan-table floor-plan-${table.zone}`}
+                  className={`floor-plan-table floor-plan-${table.zone}${isDropTarget ? " drag-over" : ""}`}
                   key={table.id}
+                  {...(dnd?.tableProps ? dnd.tableProps(table.id) : {})}
                 >
                   <div className="floor-plan-table-top">
                     {guests.map((guest, index) => {
@@ -57,13 +60,14 @@ function SeatingFloorPlan({ tables = [], assignmentMap = new Map() }) {
 
                       return (
                         <span
-                          className="floor-plan-guest"
+                          className={`floor-plan-guest${dnd?.dragGuest?.id === guest.id ? " dragging" : ""}`}
                           key={guest.id}
                           style={{
                             left: `${left}%`,
                             top: `${top}%`,
                           }}
                           title={guest.name || guest.id}
+                          {...(dnd?.guestProps ? dnd.guestProps(guest) : {})}
                         >
                           {getInitials(guest.name, guest.id)}
                         </span>

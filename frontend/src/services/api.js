@@ -55,3 +55,13 @@ export function deleteWeddingGuest(weddingId, guestId) {
     }
   );
 }
+
+export function reassignGuest(weddingId, guestId, toTableId) {
+  return request(
+    `/weddings/${encodeURIComponent(weddingId)}/seating-plans/reassign`,
+    {
+      method: "POST",
+      body: JSON.stringify({ guestId, toTableId }),
+    }
+  );
+}

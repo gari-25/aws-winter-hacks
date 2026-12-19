@@ -176,6 +176,9 @@ def post_wedding_resource(wedding_id, resource, event):
         if resource == "guests/delete":
             return delete_guest(wedding_id, body)
 
+        if resource == "seating-plans/reassign":
+            return reassign_guest(wedding_id, body)
+
         return response(404, {"message": "Unknown resource"})
 
     except json.JSONDecodeError:
@@ -289,6 +292,173 @@ def delete_guest(wedding_id, body):
         "status": "success",
         "weddingId": wedding_id,
         "deleted": guest_id,
+    })
+
+
+def reassign_guest(wedding_id, body):
+    """Manually move one guest to a different table.
+
+    Validates the destination table against every hard constraint,
+    then stores the updated arrangement as a new seating-plan version.
+    Previous plans are never modified.
+    """
+    guest_id = body.get("guestId")
+    to_table_id = body.get("toTableId")
+
+    if not isinstance(guest_id, str) or not guest_id.strip():
+        return response(400, {
+            "message": "guestId must be a non-empty string"
+        })
+    if not isinstance(to_table_id, str) or not to_table_id.strip():
+        return response(400, {
+            "message": "toTableId must be a non-empty string"
+        })
+
+    guest_id = guest_id.strip()
+    to_table_id = to_table_id.strip()
+
+    guests = repository.get_guests(wedding_id)
+    tables = repository.get_tables(wedding_id)
+    plan = repository.get_latest_seating_plan(wedding_id)
+
+    guest = next((g for g in guests if g.get("id") == guest_id), None)
+    if guest is None:
+        return response(404, {
+            "status": "not_found",
+            "message": f"Guest {guest_id} not found for this wedding"
+        })
+
+    table = next((t for t in tables if t.get("id") == to_table_id), None)
+    if table is None:
+        return response(404, {
+            "status": "not_found",
+            "message": f"Table {to_table_id} not found for this wedding"
+        })
+
+    if plan is None:
+        return response(409, {
+            "status": "no_plan",
+            "message": "Generate a seating plan before reassigning guests"
+        })
+
+    # Remember whether the guest already sits at the destination before
+    # removing them everywhere below.
+    already_at_destination = any(
+        a.get("tableId") == to_table_id and guest_id in a.get("guestIds", [])
+        for a in plan.get("assignments", [])
+    )
+
+    # --- Build the updated assignment lists -------------------------
+    assignments = [
+        {"tableId": a.get("tableId"), "guestIds": list(a.get("guestIds", []))}
+        for a in plan.get("assignments", [])
+    ]
+
+    # Remove the guest from every table (also guards against duplicates).
+    for assignment in assignments:
+        assignment["guestIds"] = [
+            gid for gid in assignment["guestIds"] if gid != guest_id
+        ]
+    assignments = [a for a in assignments if a["guestIds"]]
+
+    unassigned = [
+        gid for gid in plan.get("unassignedGuests", [])
+        if gid != guest_id
+    ]
+
+    if already_at_destination:
+        return response(400, {
+            "status": "invalid_move",
+            "message": f"Guest {guest_id} is already seated at {to_table_id}"
+        })
+
+    destination = next(
+        (a for a in assignments if a["tableId"] == to_table_id), None
+    )
+    seated_at_destination = (
+        destination["guestIds"] if destination is not None else []
+    )
+
+    # --- Hard constraint checks --------------------------------------
+    guest_by_id = {g.get("id"): g for g in guests}
+    seated_guests = [
+        guest_by_id[gid] for gid in seated_at_destination
+        if gid in guest_by_id
+    ]
+
+    if len(seated_at_destination) >= table.get("capacity", 0):
+        return response(400, {
+            "status": "invalid_move",
+            "message": f"Table {to_table_id} has no remaining capacity"
+        })
+
+    if guest.get("wheelchairRequired"):
+        wheelchair_count = sum(
+            1 for g in seated_guests if g.get("wheelchairRequired")
+        )
+        if wheelchair_count >= table.get("wheelchairSpaces", 0):
+            return response(400, {
+                "status": "invalid_move",
+                "message": (
+                    f"Table {to_table_id} has no wheelchair spaces left"
+                )
+            })
+
+    if guest.get("avoidDraft") and table.get("zone") == "drafty":
+        return response(400, {
+            "status": "invalid_move",
+            "message": (
+                f"Guest {guest_id} must avoid drafty tables"
+            )
+        })
+
+    guest_separations = set(guest.get("mustSeparateFrom") or [])
+    conflicts = []
+    for other in seated_guests:
+        other_separations = set(other.get("mustSeparateFrom") or [])
+        if (
+            other.get("id") in guest_separations
+            or guest_id in other_separations
+        ):
+            conflicts.append(other.get("id"))
+
+    if conflicts:
+        return response(400, {
+            "status": "invalid_move",
+            "message": (
+                f"Guest {guest_id} cannot share table {to_table_id} "
+                f"with {', '.join(conflicts)}"
+            )
+        })
+
+    # --- Apply the move ------------------------------------------------
+    new_assignment = {
+        "tableId": to_table_id,
+        "guestIds": seated_at_destination + [guest_id],
+    }
+    if destination is None:
+        assignments.append(new_assignment)
+    else:
+        destination["guestIds"] = new_assignment["guestIds"]
+
+    new_plan = {
+        "status": "success",
+        "assignments": assignments,
+        "unassignedGuests": unassigned,
+        "constraintViolations": [],
+    }
+
+    plan_id = repository.save_seating_plan(
+        wedding_id,
+        new_plan,
+        preferences=plan.get("preferences"),
+    )
+
+    return response(200, {
+        "status": "success",
+        "weddingId": wedding_id,
+        "planId": plan_id,
+        "result": new_plan,
     })
 
 
