@@ -1,0 +1,4 @@
+{
+  "httpMethod": "POST",
+  "body": "{\"guests\":[{\"id\":\"G001\",\"name\":\"Aarav Sharma\",\"familyId\":\"F001\",\"isElderly\":true,\"wheelchairRequired\":false,\"avoidDraft\":true,\"mustSeparateFrom\":[]}],\"tables\":[{\"id\":\"T01\",\"capacity\":8,\"zone\":\"quiet\",\"wheelchairSpaces\":2}],\"preferences\":{\"keepFamiliesTogether\":true}}"
+}

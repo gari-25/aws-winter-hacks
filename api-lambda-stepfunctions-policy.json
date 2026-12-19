@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "states:StartExecution",
+      "Resource": "arn:aws:states:ap-south-1:037316130784:stateMachine:ShaadiSeatingWorkflow"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "states:DescribeExecution",
+      "Resource": "arn:aws:states:ap-south-1:037316130784:execution:ShaadiSeatingWorkflow:*"
+    }
+  ]
+}
