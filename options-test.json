@@ -1,0 +1,17 @@
+﻿{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/weddings/2cb3bb14-e5d2-4606-968e-75598d52893b/guests",
+  "headers": {
+    "origin": "https://aws-winter-hacks.amplify.app",
+    "access-control-request-method": "GET",
+    "access-control-request-headers": "content-type"
+  },
+  "requestContext": {
+    "http": {
+      "method": "OPTIONS",
+      "path": "/weddings/2cb3bb14-e5d2-4606-968e-75598d52893b/guests"
+    }
+  },
+  "isBase64Encoded": false
+}

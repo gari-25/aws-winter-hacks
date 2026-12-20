@@ -1,0 +1,4 @@
+{
+  "DestinationArn": "arn:aws:logs:ap-south-1:037316130784:log-group:/aws/apigateway/ShaadiSeatingAPI",
+  "Format": "{\"requestId\":\"$context.requestId\",\"routeKey\":\"$context.routeKey\",\"status\":\"$context.status\",\"error\":\"$context.integrationErrorMessage\",\"integrationStatus\":\"$context.integrationStatus\",\"path\":\"$context.path\"}"
+}
