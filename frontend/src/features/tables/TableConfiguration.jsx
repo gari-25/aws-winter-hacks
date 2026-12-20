@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import TableCard from "./TableCard";
 import TableForm from "./TableForm";
 import "./tables.css";
+import headingDivider from "../../assets/ornaments/heading-lotus-divider.png";
 
 function TableConfiguration({
   initialTables = [],
@@ -147,25 +148,22 @@ function TableConfiguration({
 
   return (
     <main className="table-management">
-      <header className="table-page-header">
-        <div className="table-brand">
-          <span className="brand-symbol">✦</span>
-          <div>
-            <p className="brand-name">SHAADI</p>
-            <p className="brand-subtitle">SEATING SOLVER</p>
-          </div>
-        </div>
-
-        <span className="wedding-edition">THE WEDDING EDITION</span>
-      </header>
 
       <section className="table-page-intro">
-        <p className="section-eyebrow">WEDDING MANAGEMENT / TABLES</p>
-        <h1>Every guest, a place of their own.</h1>
+        <p className="section-eyebrow">THE WEDDING LAYOUT</p>
+
+        <h1>Your Wedding, Beautifully Arranged</h1>
+
         <p className="intro-description">
-          Create and manage your tables with care. A beautiful celebration
-          begins with thoughtful arrangements.
+          Every table thoughtfully planned, every guest comfortably seated.
         </p>
+
+        <img
+          src={headingDivider}
+          className="table-heading-divider"
+          alt=""
+          aria-hidden="true"
+        />
       </section>
 
       <section className="table-summary" aria-label="Table summary">
@@ -252,9 +250,14 @@ function TableConfiguration({
       </section>
 
       <footer className="table-page-footer">
-        <span>✦</span>
-        EVERY GUEST, THOUGHTFULLY PLACED
-        <span>✦</span>
+        <p className="footer-message">
+          <span>✦</span>
+          EVERY DETAIL MAKES THE CELEBRATION
+          <span>✦</span>
+        </p>
+        <p className="footer-subtitle">
+          Thoughtfully planned, beautifully remembered.
+        </p>
       </footer>
 
       {showForm && (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import headingDivider from "../../assets/ornaments/heading-lotus-divider.png";
 import GuestForm from "./GuestForm";
 import GuestList from "./GuestList";
 import "./guests.css";
@@ -70,9 +71,19 @@ export default function GuestManagement({ guests: externalGuests, onGuestsChange
 
   return (
     <section className="guest-module">
-      <div className="guest-header">
-        <h2>Guest Management</h2>
-        <span className="guest-count">{guests.length} Guests</span>
+      <div className="guest-section-heading">
+        <div className="guest-header">
+          <h2>Guest Management</h2>
+          <span className="guest-count">{guests.length} Guests</span>
+        </div>
+
+        <div className="guest-heading-ornament">
+          <img
+            src={headingDivider}
+            alt=""
+            aria-hidden="true"
+          />
+        </div>
       </div>
 
       <div className="guest-layout">

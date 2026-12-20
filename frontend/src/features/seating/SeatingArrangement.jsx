@@ -1,4 +1,5 @@
 import { useState } from "react";
+import headingDivider from "../../assets/ornaments/heading-lotus-divider.png";
 import SeatingTable from "./SeatingTable";
 import UnassignedGuests from "./UnassignedGuests";
 import SeatingFloorPlan from "./SeatingFloorPlan";
@@ -116,20 +117,13 @@ function SeatingArrangement({
 
   return (
     <main className="seating-arrangement">
-      <header className="seating-page-header">
-        <div className="seating-brand">
-          <span className="seating-brand-mark">✦</span>
-          <span>THE WEDDING EDIT</span>
-        </div>
-
-        <span className="seating-header-caption">
-          THE SEATING PLAN
-        </span>
-      </header>
 
       <section className="seating-intro">
         <span className="seating-eyebrow">A PLACE FOR EVERYONE</span>
         <h1>The Seating <em>Arrangement</em></h1>
+        <div className="seating-intro-ornament">
+          <img src={headingDivider} alt="" aria-hidden="true" />
+        </div>
         <p>
           Every detail considered. Every guest thoughtfully placed.
         </p>

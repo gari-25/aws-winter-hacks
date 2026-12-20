@@ -1,24 +1,9 @@
 .seating-arrangement {
-  --bridal-red: #b5122a;
-  --deep-red: #8f1429;
-  --royal-gold: #d4af5a;
-  --midnight: #171416;
-  --surface: #292226;
-  --ivory: #f3e8d5;
-  --muted: #b9aaa8;
-  --border: rgba(212, 175, 90, 0.2);
-
   min-height: 100vh;
-  padding: 36px 6%;
-  background:
-    radial-gradient(
-      ellipse at 85% 0%,
-      rgba(117, 35, 48, 0.15),
-      transparent 45%
-    ),
-    var(--midnight);
-  color: var(--ivory);
-  font-family: "DM Sans", sans-serif;
+  padding: 20px 6% 36px;
+  background: transparent;
+  color: var(--ivory, #f3e8d5);
+  font-family: var(--font-body, "DM Sans"), sans-serif;
 }
 
 .seating-arrangement * {
@@ -60,7 +45,7 @@
 /* INTRODUCTION */
 
 .seating-intro {
-  padding: 58px 0 36px;
+  padding: 12px 0 30px;
   text-align: center;
 }
 
@@ -92,33 +77,51 @@
 .seating-summary-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 126px;
+  padding: 22px;
 
   background: linear-gradient(
     145deg,
-    rgba(58, 39, 47, 0.95),
-    rgba(37, 29, 34, 0.98)
+    var(--velvet-card-start, #38252a) 0%,
+    #2b1d22 48%,
+    var(--velvet-card-end, #21191c) 100%
   );
 
-  border: 1px solid rgba(212, 175, 90, 0.25);
-  border-radius: 13px;
+  border: 1px solid var(--gold-border, rgba(190, 157, 96, 0.65));
+  border-radius: 15px;
 
   box-shadow:
-    inset 0 1px 0 rgba(255, 239, 213, 0.06),
-    0 5px 16px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(255, 231, 184, 0.10),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+
+  transition: transform 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.seating-summary-card:hover {
+  transform: translateY(-3px);
+  border-color: #d5bd8b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 231, 184, 0.13),
+    0 12px 26px rgba(0, 0, 0, 0.28);
 }
 
 .seating-summary-card span {
-  color: var(--muted);
+  color: #c7b9b0;
   font-size: 12px;
+  letter-spacing: 0.3px;
 }
 
 .seating-summary-card strong {
-  color: var(--royal-gold);
+  color: #d5bd8b;
   font-family: "Cormorant Garamond", serif;
-  font-size: 32px;
+  font-size: 38px;
   font-weight: 600;
+  line-height: 1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 /* SECTION HEADINGS */
@@ -530,7 +533,7 @@
 .floor-plan {
   position: relative;
   padding: 32px;
-  overflow: hidden;
+  overflow: visible;
 
   background:
     radial-gradient(
@@ -1056,18 +1059,6 @@
 
 /* EXPORT CONTROLS */
 
-.seating-export-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 34px;
-  padding: 16px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-
 .seating-export-note {
   color: var(--muted);
   font-size: 11px;
@@ -1079,25 +1070,49 @@
   gap: 10px;
 }
 
+.seating-export-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 34px;
+  padding: 18px 22px;
+
+  background: linear-gradient(
+    145deg,
+    var(--velvet-card-start, #38252a),
+    var(--velvet-card-end, #21191c)
+  );
+
+  border: 1px solid var(--gold-border, rgba(190, 157, 96, 0.65));
+  border-radius: 15px;
+  box-shadow: var(--shadow-velvet);
+}
+
 .export-button {
-  padding: 10px 20px;
+  padding: 11px 21px;
   color: #f3e8d5;
-  background: linear-gradient(145deg, #50313a, #302027);
-  border: 1px solid rgba(212, 175, 90, 0.4);
-  border-radius: 10px;
-  font-family: "DM Sans", sans-serif;
+  background: linear-gradient(
+    180deg,
+    #81263b 0%,
+    #681b30 55%,
+    #35101f 100%
+  );
+  border: 1px solid #c5a66c;
+  border-radius: 9px;
+  font-family: var(--font-body, "DM Sans"), sans-serif;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.4px;
   cursor: pointer;
-  transition:
-    border-color 0.25s ease,
-    transform 0.25s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 231, 184, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .export-button:hover:not(:disabled) {
-  border-color: #e5c477;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  border-color: #ead39d;
 }
 
 .export-button:disabled {
@@ -1125,4 +1140,187 @@
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
+}
+
+/* SEATING PAGE — ORNAMENTAL HEADINGS */
+
+.seating-intro h1 {
+  background: var(--heading-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+
+.seating-intro h1 em {
+  color: inherit;
+  -webkit-text-fill-color: transparent;
+}
+
+.seating-intro-ornament {
+  display: flex;
+  justify-content: center;
+  margin: 8px auto 14px;
+}
+
+.seating-intro-ornament img {
+  display: block;
+  width: min(55%, 480px);
+  max-height: 48px;
+  height: auto;
+  object-fit: contain;
+}
+
+.seating-heading-ornament {
+  margin-top: 5px;
+}
+
+.seating-heading-ornament img {
+  display: block;
+  width: min(100%, 280px);
+  max-height: 30px;
+  height: auto;
+  object-fit: contain;
+}
+
+.seating-section-heading h2,
+.seating-notice h2 {
+  color: #d8c394;
+}
+
+@media (max-width: 600px) {
+  .seating-intro-ornament img {
+    width: min(75%, 360px);
+  }
+
+  .seating-heading-ornament img {
+    width: min(100%, 220px);
+  }
+}
+
+.seating-summary-card span {
+  color: #d5bd8b;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.seating-summary-card strong {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 42px;
+  font-weight: 600;
+  color: #e0c788;
+  text-shadow:
+    0 1px 0 rgba(255, 239, 198, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+
+/* =========================================
+   FIXED HONEYCOMB FLOOR PLAN
+   3 - 4 - 3 - 4 - 3
+========================================= */
+
+.floor-plan-tables {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 26px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 0 30px;
+}
+
+.floor-plan-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  justify-items: center;
+  width: 100%;
+}
+
+.floor-plan-row .floor-plan-table {
+  grid-column: var(--table-column);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: clamp(72px, 15vw, 190px);
+  min-width: 0;
+  margin: 0;
+}
+
+.floor-plan-row .floor-plan-table-top {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.floor-plan-row .floor-plan-table-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  white-space: nowrap;
+}
+
+/* Keep the honeycomb pattern on smaller screens */
+
+@media (max-width: 700px) {
+  .floor-plan {
+    padding: 24px 12px;
+  }
+
+  .floor-plan-stage {
+    margin-bottom: 34px;
+  }
+
+  .floor-plan-tables {
+    gap: 24px;
+  }
+
+  .floor-plan-row .floor-plan-table {
+    width: clamp(72px, 15vw, 120px);
+    gap: 9px;
+  }
+
+  .floor-plan-row .floor-plan-table-info {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    font-size: 9px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .floor-plan-table-center strong {
+    font-size: clamp(15px, 3vw, 22px);
+  }
+
+  .floor-plan-table-center span {
+    font-size: 7px;
+  }
+
+  .floor-plan-table-center small {
+    font-size: 9px;
+  }
+
+  .floor-plan-guest {
+    width: 25px;
+    height: 25px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .floor-plan-row .floor-plan-table {
+    width: 72px;
+  }
+
+  .floor-plan-tables {
+    gap: 20px;
+  }
 }

@@ -1,7 +1,11 @@
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap");
 
+/* =========================================
+   GLOBAL DESIGN TOKENS
+========================================= */
+
 :root {
-  /* Wedding palette */
+  /* Core wedding palette */
   --bridal-red: #b5122a;
   --deep-red: #8f1429;
   --royal-gold: #d4af5a;
@@ -13,29 +17,57 @@
   --ivory: #f3e8d5;
   --muted: #b9aaa8;
 
+  /* Royal velvet palette */
+  --royal-maroon: #681b30;
+  --maroon-highlight: #81263b;
+  --maroon-shadow: #35101f;
+
+  --velvet-card-start: #38252a;
+  --velvet-card-end: #21191c;
+
+  /* Gold accents */
+  --gold-muted: #b99b63;
+  --gold-champagne: #d5bd8b;
+  --gold-border: rgba(190, 157, 96, 0.65);
+
   --border: rgba(212, 175, 90, 0.22);
   --border-strong: rgba(212, 175, 90, 0.42);
+
+  /* Inputs */
+  --input-surface: #261c20;
+  --input-border: rgba(177, 148, 103, 0.38);
 
   /* Typography */
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "DM Sans", Arial, sans-serif;
   --font-script: "Great Vibes", cursive;
 
+  /* Heading treatment */
+  --heading-gradient: linear-gradient(
+    180deg,
+    #faf4df 0%,
+    #ece3cd 18%,
+    #d5be8d 42%,
+    #b69d72 62%,
+    #e4dac1 82%,
+    #c5a66c 100%
+  );
+
   /* Shared effects */
   --shadow-soft: 0 8px 26px rgba(0, 0, 0, 0.2);
   --shadow-gold: 0 5px 20px rgba(181, 18, 42, 0.2);
+
+  --shadow-velvet:
+    inset 0 1px 0 rgba(255, 231, 184, 0.10),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+
   --radius-card: 14px;
   --radius-control: 18px;
-
-  font-family: var(--font-body);
-  color: var(--ivory);
-  background: var(--midnight);
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
+
+/* =========================================
+   GLOBAL BASE
+========================================= */
 
 *,
 *::before,
@@ -56,6 +88,7 @@ body {
   margin: 0;
 
   color: var(--ivory);
+
   background:
     radial-gradient(
       ellipse at 12% 0%,
@@ -72,6 +105,11 @@ body {
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.6;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
@@ -79,6 +117,10 @@ body {
   min-height: 100vh;
   margin: 0;
 }
+
+/* =========================================
+   ELEMENT DEFAULTS
+========================================= */
 
 button,
 input,
@@ -127,6 +169,10 @@ p {
   color: var(--ivory);
   background: rgba(181, 18, 42, 0.75);
 }
+
+/* =========================================
+   RESPONSIVE & ACCESSIBILITY
+========================================= */
 
 @media (max-width: 768px) {
   body {
