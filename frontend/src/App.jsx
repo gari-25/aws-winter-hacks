@@ -23,6 +23,13 @@ import {
   exportSeatingPlanCsv,
   exportSeatingPlanPdf,
 } from "./services/export";
+import { getAuthHeaders } from "./services/auth";
+import { AuthProvider } from "./auth/AuthContext";
+import { useAuth } from "./auth/useAuth";
+import AuthScreens, {
+  AuthLoading,
+  AuthNotConfigured,
+} from "./features/auth/AuthScreens";
 
 const INITIAL_GUESTS = [
   {
@@ -83,6 +90,33 @@ function getOrCreateWeddingId() {
 }
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <AppGate />
+    </AuthProvider>
+  );
+}
+
+function AppGate() {
+  const { configured, loading, user } = useAuth();
+
+  if (loading) {
+    return <AuthLoading />;
+  }
+
+  if (!configured) {
+    return <AuthNotConfigured />;
+  }
+
+  if (!user) {
+    return <AuthScreens />;
+  }
+
+  return <AppDashboard />;
+}
+
+function AppDashboard() {
+  const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("guests");
   const [guests, setGuests] = useState(INITIAL_GUESTS);
   const [tables, setTables] = useState(INITIAL_TABLES);
@@ -178,10 +212,15 @@ export default function App() {
     setIsGenerating(true);
 
     try {
+      const authHeaders = await getAuthHeaders();
+
       // 1. Start the allocation workflow.
       const startResponse = await fetch(`${API_BASE}/allocate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({
           weddingId,
           guests: guestsToUse,
@@ -207,7 +246,8 @@ export default function App() {
         await delay(2000);
 
         const statusResponse = await fetch(
-          `${API_BASE}/allocate?executionArn=${encodeURIComponent(executionArn)}`
+          `${API_BASE}/allocate?executionArn=${encodeURIComponent(executionArn)}`,
+          { headers: authHeaders }
         );
 
         const statusData = await statusResponse.json();
@@ -404,6 +444,17 @@ export default function App() {
             <img className="nav-active-frame" src={activeTabFrame} alt="" />
           )}
           <span>Seating Plan</span>
+        </button>
+
+        <img className="nav-divider" src={goldDivider} alt="" aria-hidden="true" />
+
+        <button
+          type="button"
+          className="nav-signout"
+          onClick={logout}
+          title={user?.username ? `Signed in as ${user.username}` : "Sign out"}
+        >
+          <span>Sign Out</span>
         </button>
       </nav>
 

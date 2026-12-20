@@ -449,3 +449,12 @@
     transition: none;
   }
 }
+/* =========================================
+   SIGN OUT
+========================================= */
+
+.preview-toolbar .nav-signout {
+  flex: 0 0 auto;
+  min-width: 96px;
+  font-size: 15px;
+}
