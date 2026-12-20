@@ -1134,6 +1134,66 @@
 .generate-seating-button {
   margin-top: 22px;
   min-width: 210px;
+  min-height: 46px;
+  padding: 13px 28px;
+
+  color: #f7e8cf;
+  background: linear-gradient(
+    145deg,
+    #81263b 0%,
+    #681b30 32%,
+    #4c1426 70%,
+    #35101f 100%
+  );
+  border: 1px solid #c5a66c;
+  border-radius: 10px;
+
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  box-shadow:
+    inset 0 1px 2px rgba(255, 225, 180, 0.24),
+    inset 0 -3px 5px rgba(25, 0, 10, 0.45),
+    0 2px 0 #68472b,
+    0 4px 9px rgba(0, 0, 0, 0.3);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.generate-seating-button:hover:not(:disabled) {
+  color: #fff0d7;
+
+  background: linear-gradient(
+    145deg,
+    #963149 0%,
+    #772039 42%,
+    #51152a 100%
+  );
+
+  border-color: #e3c47d;
+  transform: translateY(-2px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 200, 0.2),
+    0 3px 0 #68472b,
+    0 7px 20px rgba(181, 18, 42, 0.25);
+}
+
+.generate-seating-button:active:not(:disabled) {
+  transform: translateY(1px);
+
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.4),
+    0 1px 0 #68472b;
 }
 
 .generate-seating-button:disabled {
