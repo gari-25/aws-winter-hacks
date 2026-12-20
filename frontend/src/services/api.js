@@ -1,3 +1,5 @@
+import { getAuthHeaders, notifyUnauthorized } from "./auth";
+
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export function isApiConfigured() {
@@ -5,10 +7,20 @@ export function isApiConfigured() {
 }
 
 async function request(path, options = {}) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders,
+      ...(options.headers || {}),
+    },
   });
+
+  if (response.status === 401) {
+    notifyUnauthorized();
+  }
 
   const data = await response.json().catch(() => ({}));
 
