@@ -465,10 +465,10 @@ This project was developed collaboratively by a team of four members.
 
 | Team Member | Responsibilities |
 |---|---|
-| Member 1 | Backend development, seating allocation algorithm, database integration, validation and application integration |
-| Member 2 | Guest management frontend and guest-related interactions |
-| Member 3 | Table configuration, seating chart UI and manual seating interactions |
-| Member 4 | AWS infrastructure, Lambda deployment, API Gateway, Step Functions, Cognito authentication and Amplify hosting |
+| Garima | Backend development, seating allocation algorithm, database integration, validation and application integration |
+| Iti | Guest management frontend and guest-related interactions |
+| Vaibhavi | Table configuration, seating chart UI and manual seating interactions |
+| Harshini | AWS infrastructure, Lambda deployment, API Gateway, Step Functions, Cognito authentication and Amplify hosting |
 
 All modules were integrated to deliver the final deployed application.
 
